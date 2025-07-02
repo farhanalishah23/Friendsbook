@@ -1,0 +1,111 @@
+{{-- <script src='{{ asset('js/vendor/all_plugins.js') }}'></script> --}}
+<script src="{{ asset('admin/vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('admin/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+<script src="{{ asset('admin/js/demo/datatables-demo.js') }}"></script>
+
+<script src="{{ asset('js/jquery.min.js') }}"></script>
+<script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/form-validator.min.js') }}"></script>
+{{-- <script src="{{ asset('js/contact-form-script.js') }}"></script> --}}
+<script src="{{ asset('js/aos.js') }}"></script>
+<script src="{{ asset('js/owl.carousel.min.js') }}"></script>
+<script src="{{ asset('js/jquery.appear.js') }}"></script>
+<script src="{{ asset('js/odometer.min.js') }}"></script>
+<script src="{{ asset('js/fslightbox.js') }}"></script>
+<script src="{{ asset('js/tweenmax.min.js') }}"></script>
+<script src="{{ asset('js/main.js') }}"></script>
+<script src="{{ asset('js/rte.js') }}"></script>
+<script src="{{ asset('js/sweetalert2@11.js') }}"></script>
+
+
+
+<script>
+    $(document).ready(function() {
+        $(document).ajaxStart(function() {
+            $('#global-loader').fadeIn();
+        });
+        $(document).ajaxStop(function() {
+            $('#global-loader').fadeOut();
+        });
+
+        refreshTextEditor();
+        // loadSwiperJs();
+    });
+
+    function refreshTextEditor() {
+        RTE_DefaultConfig.url_base = 'richtexteditor'
+        var editorConfig = {
+            tabSpaces: "&nbsp;&nbsp;&nbsp;"
+        };
+        // var editor1 = new RichTextEditor(".rte", editor1cfg);
+        document.querySelectorAll("textarea.rte").forEach(function(el) {
+            new RichTextEditor(el, editorConfig);
+        });
+    }
+
+    function showAlert(type, title = null, message, options = {}) {
+        const defaultTitles = {
+            success: 'Success!',
+            error: 'Oops!',
+        };
+
+        const defaultOptions = {
+            confirmButtonColor: type === 'success' ? '#3085d6' : '#d33',
+            confirmButtonText: type === 'success' ? 'OK' : 'Close'
+        };
+
+        const finalOptions = {
+            ...defaultOptions,
+            ...options
+        };
+
+        Swal.fire({
+            icon: type,
+            // title: swalTitle,
+            title: defaultTitles[type] || title || '',
+            html: message,
+            ...finalOptions
+        });
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(function() {
+            const btn = event.target.closest('button');
+            btn.setAttribute('title', 'Copied!');
+            btn.classList.add('btn-success');
+            setTimeout(() => {
+                btn.setAttribute('title', 'Copy Link');
+                btn.classList.remove('btn-success');
+            }, 2000);
+        });
+    }
+
+    $('#newsletter-form').submit(function(e) {
+        e.preventDefault();
+        let email = $('#newsletter-email').val();
+
+        $.ajax({
+            url: "{{ route('newsletter.subscribe') }}",
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+            },
+            data: {
+                email: email
+            },
+            success: function(response) {
+                showAlert('success', null, response.message);
+                $('#newsletter-email').val('');
+            },
+            error: function(xhr) {
+                let errorMessage = 'Something went wrong. Please try again.';
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage = xhr.responseJSON.message;
+                }
+
+                showAlert('error', null, errorMessage);
+            }
+        });
+    });
+</script>

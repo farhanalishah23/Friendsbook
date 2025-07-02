@@ -1,0 +1,142 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\AdReviewController;
+use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\ManageAdReviewController;
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\User\AuthController as UserAuthController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
+
+
+Route::group(['middleware' => ['guest']], function () {
+    Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+    Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+});
+
+
+
+
+
+// Frontend Routes
+
+Route::group(['middleware' => ['guest']], function () {
+    Route::get('login', [UserAuthController::class, 'getLogin'])->name('get.login');
+    Route::get('register', [UserAuthController::class, 'getRegister'])->name('get.register');
+    Route::post('login', [UserAuthController::class, 'login'])->name('login.submit');
+    Route::post('register', [UserAuthController::class, 'register'])->name('register.submit');
+    Route::get('reset-password', [UserAuthController::class, 'showResetPassword'])->name('resetPassword');
+    Route::post('reset-password', [UserAuthController::class, 'resetPassword'])->name('resetPassword.submit');
+    Route::get('password/reset/{token}', [UserAuthController::class, 'showUpdatePassword'])->name('password.update.form');
+    Route::post('password/update', [UserAuthController::class, 'updatePasswordSubmit'])->name('password.update.submit');
+});
+
+Route::get('/', [HomeController::class, 'home'])->name('home');
+
+
+Route::get('terms', [HomeController::class, 'terms'])->name('terms');
+Route::get('about-us', [HomeController::class, 'aboutUs'])->name('aboutUs');
+Route::get('contact-us', [HomeController::class, 'contactUs'])->name('contactUs');
+Route::post('/contact/send', [HomeController::class, 'contactFormSubmit'])->name('submit.contactForm')->middleware('throttle:5,10');
+Route::get('/faqs', [FaqController::class, 'faqs'])->name('faqs');
+Route::get('privacy-policy', [HomeController::class, 'privacyPolicy'])->name('privacyPolicy');
+Route::post('/newsletter/subscribe', [HomeController::class, 'subscribe'])->name('newsletter.subscribe');
+
+
+Route::middleware(['auth', 'role:user', 'checkUserStatus'])->as('user.')->prefix('user/')->group(function () {
+    Route::get('dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+    Route::get('logout', [UserAuthController::class, 'logout'])->name('logout');
+    Route::get('profile', [UserAuthController::class, 'getProfile'])->name('getProfile');
+    Route::put('profile', [UserAuthController::class, 'updateProfile'])->name('updateProfile');
+    Route::get('settings', [UserAuthController::class, 'getSettings'])->name('getSettings');
+    Route::put('change-password', [UserAuthController::class, 'changePassword'])->name('changePassword');
+    // Route::get('notifications', [UserDashboardController::class, 'getNotifications'])->name('notifications');
+    Route::get('dashboard', [UserDashboardController::class, 'dashboard'])->name('dashboard');
+
+    Route::get('widthdrals', [UserDashboardController::class, 'withdrawals'])->name('withdrawals');
+    Route::post('withdrawal', [UserDashboardController::class, 'withdrawalSubmit'])->name('withdrawals.store');
+
+    Route::get('deposits', [UserDashboardController::class, 'deposits'])->name('deposits');
+    Route::post('deposit', [UserDashboardController::class, 'depositSubmit'])->name('deposits.store');
+
+    // Route::get('/loadmore-notifications', [NotificationController::class, 'loadmoreNotifications'])->name('loadmoreNotifications');
+});
+
+
+
+
+
+
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::post('/notification/mark-as-read', [NotificationController::class, 'markNotificationAsRead'])
+        ->name('markNotificationAsRead');
+    Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllNotificationsAsRead'])
+        ->name('markAllNotificationsAsRead');
+    Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+});
+
+
+
+
+
+
+
+
+
+
+// Admin Panel Routes
+Route::middleware(['auth', 'role:admin'])->as('admin.')->prefix('admin/')->group(function () {
+    Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('logout', [AdminAuthController::class, 'logout'])->name('logout');
+    Route::get('profile', [AdminAuthController::class, 'getProfile'])->name('getProfile');
+    Route::put('profile', [AdminAuthController::class, 'updateProfile'])->name('updateProfile');
+    Route::put('change-password', [AdminAuthController::class, 'changePassword'])->name('changePassword');
+
+    // users resources
+    Route::resource('users', UserController::class);
+    Route::post('/users/{user}/toggleStatus', [UserController::class, 'toggleUserStatus'])->name('users.toggleStatus');
+
+    Route::resource('transactions', TransactionController::class);
+    Route::get('/users/{user}/edit-balance', [TransactionController::class, 'editBalance'])->name('users.editBalance');
+    Route::put('/users/{user}/update-balance', [TransactionController::class, 'updateBalance'])->name('users.updateBalance');
+
+    // siteSettings resources
+    Route::resource('site-settings', SiteSettingController::class);
+    Route::get('settings', [SiteSettingController::class, 'showSettings'])->name('settings');
+    Route::put('updateSiteLogo', [SiteSettingController::class, 'updateSiteLogo'])->name('updateSiteLogo');
+    Route::put('updateLandingBanner', [SiteSettingController::class, 'updateLandingBanner'])->name('updateLandingBanner');
+    Route::put('updateBanner', [SiteSettingController::class, 'updateBanner'])->name('updateBanner');
+
+    Route::get('/page/about-us', [SiteSettingController::class, 'aboutUs'])->name('aboutUs');
+    Route::post('/page/about-us', [SiteSettingController::class, 'updateAboutUs'])->name('updateAboutUs');
+    Route::resource('faqs', FaqController::class);
+
+    Route::get('/newsletter-subscribers', [AdminDashboardController::class, 'getSubscribers'])->name('newsletter.subscribers');
+    Route::delete('/newsletter-subscribers/{id}', [AdminDashboardController::class, 'deleteSubscriber'])->name('newsletter.subscribers.delete');
+
+    Route::get('page/terms', [SiteSettingController::class, 'terms'])->name('terms');
+    Route::post('page/terms', [SiteSettingController::class, 'updateTerms'])->name('updateTerms');
+
+    Route::get('page/privacy-policy', [SiteSettingController::class, 'privacyPolicy'])->name('privacyPolicy');
+    Route::post('page/privacy-policy', [SiteSettingController::class, 'updatePrivacyPolicy'])->name('updatePrivacyPolicy');
+
+    Route::get('page/home', [SiteSettingController::class, 'homePage'])->name('homePage');
+    Route::post('page/home', [SiteSettingController::class, 'updateHomePage'])->name('updateHomePage');
+
+    Route::post('transactions/{txnId}/approve', [AdminDashboardController::class, 'approveTransaction'])->name('transactions.approve');
+    Route::post('transactions/{txnId}/reject', [AdminDashboardController::class, 'rejectTransaction'])->name('transactions.reject');
+
+
+    Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications');
+    Route::get('/loadmore-notifications', [NotificationController::class, 'loadmoreNotifications'])->name('loadmoreNotifications');
+});
