@@ -1,13 +1,13 @@
 {{-- <script src='{{ asset('js/vendor/all_plugins.js') }}'></script> --}}
-<script src="{{ asset('admin/vendor/datatables/jquery.dataTables.min.js') }}"></script>
+{{-- <script src="{{ asset('admin/vendor/datatables/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('admin/vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('admin/js/demo/datatables-demo.js') }}"></script>
+<script src="{{ asset('admin/js/demo/datatables-demo.js') }}"></script> --}}
 
-<script src="{{ asset('js/jquery.min.js') }}"></script>
+{{-- <script src="{{ asset('js/jquery.min.js') }}"></script>
 <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ asset('js/form-validator.min.js') }}"></script>
+<script src="{{ asset('js/form-validator.min.js') }}"></script> --}}
 {{-- <script src="{{ asset('js/contact-form-script.js') }}"></script> --}}
-<script src="{{ asset('js/aos.js') }}"></script>
+{{-- <script src="{{ asset('js/aos.js') }}"></script>
 <script src="{{ asset('js/owl.carousel.min.js') }}"></script>
 <script src="{{ asset('js/jquery.appear.js') }}"></script>
 <script src="{{ asset('js/odometer.min.js') }}"></script>
@@ -16,7 +16,39 @@
 <script src="{{ asset('js/main.js') }}"></script>
 <script src="{{ asset('js/rte.js') }}"></script>
 <script src="{{ asset('js/sweetalert2@11.js') }}"></script>
+ --}}
 
+
+
+
+<!-- Local JS -->
+<script src="{{ asset('assets/js/uikit.min.js') }}"></script>
+<script src="{{ asset('assets/js/simplebar.js') }}"></script>
+<script src="{{ asset('assets/js/script.js') }}"></script>
+
+<!-- Ionicons -->
+<script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+<!-- Dark mode -->
+<script>
+    // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia(
+            '(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark')
+    } else {
+        document.documentElement.classList.remove('dark')
+    }
+
+    // Whenever the user explicitly chooses light mode
+    localStorage.theme = 'light'
+
+    // Whenever the user explicitly chooses dark mode
+    localStorage.theme = 'dark'
+
+    // Whenever the user explicitly chooses to respect the OS preference
+    localStorage.removeItem('theme')
+</script>
 
 
 <script>

@@ -12,10 +12,7 @@ class UserField extends Model
     protected $fillable = [
         'user_id',
         'phone',
-        'balance',
-        'status',
-        'payable_amount',
-        'bank_details',
+        'username',
     ];
 
     public function user()

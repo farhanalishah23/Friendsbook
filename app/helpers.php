@@ -14,6 +14,7 @@ use App\Models\MotorcyclesBuggiesAd;
 use Illuminate\Support\Facades\Lang;
 use App\Models\RunningBusinessSaleAd;
 use App\Models\CommercialLicenseSaleAd;
+use Illuminate\Database\Eloquent\Model;
 use App\Http\Requests\StoreCarAdsRequest;
 use App\Http\Requests\StoreShopRentAdRequest;
 use App\Http\Requests\StoreCommercialAdRequest;
@@ -198,6 +199,15 @@ if (!function_exists('getMediaUrl')) {
         return $model?->getFirstMediaUrl($collection) ?: asset($default);
     }
 }
+
+
+if (!function_exists('getUserProfileImage')) {
+    function getUserProfileImage($model, string $collection = 'profile_image', string $default = 'assets/images/avatars/avatar-2.jpg'): ?string
+    {
+        return $model->getFirstMediaUrl($collection) ?: $default;
+    }
+}
+
 
 
 

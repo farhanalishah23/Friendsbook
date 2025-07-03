@@ -14,9 +14,7 @@ class CreateUserFieldsTable extends Migration
 
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->string('phone')->nullable();
-            $table->unsignedBigInteger('balance')->nullable()->default(0);
-            $table->text('bank_details')->nullable();
-            $table->unsignedBigInteger('payable_amount')->nullable()->default(20);
+            $table->string('username')->nullable()->unique();
             $table->timestamps();
         });
     }

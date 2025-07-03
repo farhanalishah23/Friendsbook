@@ -1,30 +1,36 @@
-@extends('layouts.master')
-@section('title', 'Not Found')
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>404 | Page Not Found</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-@section('content')
-    <!-- Content Wrapper Start -->
-    <div class="content-wrapper">
-
-        <!-- Error  Section start -->
-        <div class="error-wrap mt-100 ptb-100">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-8 offset-lg-2">
-                        <div class="error-content">
-                            <img src="{{ asset('img/404.png') }}" alt="Iamge">
-                            <h2>Oops! Page Not Found</h2>
-                            <p>The page you are looking for might have been removed had its name changed or is temporarily
-                                unavailable.</p>
-                            <a href="{{ route('home') }}" class="btn style2">Back To Home</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Error  Section end -->
-
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+        .error-box {
+            max-width: 500px;
+            text-align: center;
+        }
+        .error-box img {
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-box">
+        <img src="https://i.imgur.com/qIufhof.png" alt="404 Error" class="img-fluid mb-4">
+        <h1 class="display-4">404</h1>
+        <p class="lead">Oops! The page you’re looking for doesn’t exist.</p>
+        <a href="{{ url('/') }}" class="btn btn-primary mt-3">Go Back Home</a>
     </div>
-    <!-- Content Wrapper End -->
-
-@endsection
+</body>
+</html>

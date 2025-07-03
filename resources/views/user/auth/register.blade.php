@@ -1,153 +1,214 @@
-@extends('layouts.master')
-
-@section('title', 'Register')
+@extends('layouts.auth')
+@section('title', 'Login')
 
 @section('content')
-    <!-- Content Wrapper Start -->
-    <div class="content-wrapper">
 
-        <!-- Breadcrumb Start -->
-        <div class="breadcrumb-wrap bg-spring">
-            <img src="img/breadcrumb/br-shape-1.png" alt="Image" class="br-shape-one xs-none">
-            <img src="img/breadcrumb/br-shape-2.png" alt="Image" class="br-shape-two xs-none">
-            <img src="img/breadcrumb/br-shape-3.png" alt="Image" class="br-shape-three moveHorizontal sm-none">
-            <img src="img/breadcrumb/br-shape-4.png" alt="Image" class="br-shape-four moveVertical sm-none">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-lg-7 col-md-8 col-sm-8">
-                        <div class="breadcrumb-title">
-                            <h2>Register</h2>
-                            <ul class="breadcrumb-menu list-style">
-                                <li><a href="index.html">Home </a></li>
-                                <li>Register</li>
-                            </ul>
+    <div class="sm:flex">
+
+        <div
+            class="relative lg:w-[580px] md:w-96 w-full p-10 min-h-screen bg-white shadow-xl flex items-center pt-10 dark:bg-slate-900 z-10">
+
+            <div class="w-full lg:max-w-sm mx-auto space-y-10"
+                uk-scrollspy="target: > *; cls: uk-animation-scale-up; delay: 100 ;repeat: true">
+
+                <!-- logo image -->
+                <a href="#">
+                    <img src="{{ asset('assets/images/logo.png') }}" class="w-28 absolute top-10 left-10 dark:hidden"
+                        alt="">
+                </a>
+                <a href="#">
+                    <img src="{{ asset('assets/images/logo-light.png') }}"
+                        class="w-28 absolute top-10 left-10 hidden dark:!block" alt="">
+                </a>
+
+                <!-- optional logo icon -->
+                <div class="hidden">
+                    <img class="w-12" src="{{ asset('assets/images/logo-icon.png') }}" alt="Vibetrendx logo">
+                </div>
+
+                <!-- title -->
+                <div>
+                    <h2 class="text-2xl font-semibold mb-1.5"> Sign up to get started </h2>
+                    <p class="text-sm text-gray-700 font-normal">
+                        If you already have an account,
+                        <a href="{{ route('get.login') }}" class="text-blue-700">Login here!</a>
+                    </p>
+                </div>
+
+                <!-- session alerts -->
+                @include('common.alerts')
+
+                <!-- form -->
+                <form method="POST" action="{{ route('register.submit') }}"
+                    class="space-y-7 text-sm text-black font-medium dark:text-white"
+                    uk-scrollspy="target: > *; cls: uk-animation-scale-up; delay: 100 ;repeat: true">
+                    @csrf
+
+                    <div class="grid grid-cols-2 gap-4 gap-y-7">
+
+                        <!-- First name -->
+                        <div>
+                            <label for="name">First name</label>
+                            <div class="mt-2.5">
+                                <input id="name" name="name" type="text" placeholder="First name" required
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5"
+                                    value="{{ old('name') }}">
+                                @error('name')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Last name -->
+                        <div>
+                            <label for="last_name">Last name</label>
+                            <div class="mt-2.5">
+                                <input id="last_name" name="last_name" type="text" placeholder="Last name"
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5"
+                                    value="{{ old('last_name') }}">
+                                @error('last_name')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-span-2">
+                            <label for="email">Email address</label>
+                            <div class="mt-2.5">
+                                <input id="email" name="email" type="email" placeholder="Email" required
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5"
+                                    value="{{ old('email') }}">
+                                @error('email')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-span-2">
+                            <label for="phone">Phone</label>
+                            <div class="mt-2.5">
+                                <input id="phone" name="phone" type="text" placeholder="Phone number" required
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5"
+                                    value="{{ old('phone') }}">
+                                @error('phone')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div>
+                            <label for="password">Password</label>
+                            <div class="mt-2.5">
+                                <input id="password" name="password" type="password" placeholder="***" required
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5">
+                                @error('password')
+                                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="password_confirmation">Confirm Password</label>
+                            <div class="mt-2.5">
+                                <input id="password_confirmation" name="password_confirmation" type="password"
+                                    placeholder="***" required
+                                    class="!w-full !rounded-lg !bg-transparent !shadow-sm !border-slate-200 dark:!border-slate-800 dark:!bg-white/5">
+                            </div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="col-span-2">
+                            <label class="inline-flex items-center" id="rememberme">
+                                <input type="checkbox" id="accept-terms" name="terms" class="!rounded-md accent-red-800"
+                                    {{ old('terms') ? 'checked' : '' }} />
+                                <span class="ml-2">
+                                    You agree to our
+                                    <a href="#" class="text-blue-700 hover:underline">terms of use</a>
+                                </span>
+                            </label>
+                            @error('terms')
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="col-span-2">
+                            <button type="submit" class="button bg-primary text-white w-full">Get Started</button>
                         </div>
                     </div>
-                    <div class="col-lg-5 col-md-4 col-sm-4 xs-none">
-                        <div class="breadcrumb-img">
-                            <img src="img/breadcrumb/br-shape-5.png" alt="Image"
-                                class="br-shape-five animationFramesTwo">
-                            <img src="img/breadcrumb/br-shape-6.png" alt="Image" class="br-shape-six bounce">
-                            <img src="img/breadcrumb/breadcrumb-3.png" alt="Image">
-                        </div>
+
+                    <div class="text-center flex items-center gap-6 mt-6">
+                        <hr class="flex-1 border-slate-200 dark:border-slate-800">
+                        Or continue with
+                        <hr class="flex-1 border-slate-200 dark:border-slate-800">
                     </div>
+
+                    <!-- Social Login -->
+                    <div class="flex gap-2 mt-4"
+                        uk-scrollspy="target: > *; cls: uk-animation-scale-up; delay: 400; repeat: true">
+
+                        <a href="{{ route('auth.google') }}"
+                            class="button flex-1 flex items-center gap-2 bg-red-600 text-white text-sm">
+                            <ion-icon name="logo-google" class="text-lg"></ion-icon> Google
+                        </a>
+
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Image Slider -->
+        <div class="flex-1 relative bg-primary max-md:hidden">
+            <div class="relative w-full h-full" tabindex="-1" uk-slideshow="animation: slide; autoplay: true">
+
+                <ul class="uk-slideshow-items w-full h-full">
+                    <li class="w-full">
+                        <img src="{{ asset('assets/images/post/img-3.jpg') }}" alt=""
+                            class="w-full h-full object-cover uk-animation-kenburns uk-animation-reverse uk-transform-origin-center-left">
+                        <div class="absolute bottom-0 w-full uk-transition-slide-bottom-small z-10">
+                            <div class="max-w-xl w-full mx-auto pb-32 px-5 z-30 relative"
+                                uk-scrollspy="target: > *; cls: uk-animation-scale-up; delay: 100 ;repeat: true">
+                                <img class="w-12" src="{{ asset('assets/images/logo-icon.png') }}" alt="logo">
+                                <h4 class="!text-white text-2xl font-semibold mt-7" uk-slideshow-parallax="y: 600,0,0">
+                                    Connect With Friends </h4>
+                                <p class="!text-white text-lg mt-7 leading-8" uk-slideshow-parallax="y: 800,0,0;">
+                                    Keep your friends updated with what’s happening in your life.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="w-full h-96 bg-gradient-to-t from-black absolute bottom-0 left-0"></div>
+                    </li>
+                    <li class="w-full">
+                        <img src="{{ asset('assets/images/post/img-2.jpg') }}" alt=""
+                            class="w-full h-full object-cover uk-animation-kenburns uk-animation-reverse uk-transform-origin-center-left">
+                        <div class="absolute bottom-0 w-full uk-transition-slide-bottom-small z-10">
+                            <div class="max-w-xl w-full mx-auto pb-32 px-5 z-30 relative"
+                                uk-scrollspy="target: > *; cls: uk-animation-scale-up; delay: 100 ;repeat: true">
+                                <img class="w-12" src="{{ asset('assets/images/logo-icon.png') }}" alt="logo">
+                                <h4 class="!text-white text-2xl font-semibold mt-7" uk-slideshow-parallax="y: 800,0,0">
+                                    Connect With Friends </h4>
+                                <p class="!text-white text-lg mt-7 leading-8" uk-slideshow-parallax="y: 800,0,0;">
+                                    Stay connected with the people who matter most.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="w-full h-96 bg-gradient-to-t from-black absolute bottom-0 left-0"></div>
+                    </li>
+                </ul>
+
+                <div class="flex justify-center">
+                    <ul class="inline-flex flex-wrap justify-center absolute bottom-8 gap-1.5 uk-dotnav uk-slideshow-nav">
+                    </ul>
                 </div>
 
             </div>
         </div>
-        <!-- Breadcrumb End -->
 
-        <!-- Account Section start -->
-        <section class="Login-wrap ptb-100">
-            <div class="container">
-                <div class="row ">
-                    <div class="col-xl-6 offset-xl-3 col-lg-8 offset-lg-2 col-md-10 offset-md-1">
-
-                        <div class="login-form-wrap">
-                            <div class="login-header">
-                                <h3>Register New Account</h3>
-                                <p>Welcome!! Create A New Account</p>
-                            </div>
-
-                            <div class="login-form">
-                                <div class="login-body">
-                                    @include('common.alerts')
-
-                                    <form class="form-wrap" action="{{ route('register.submit') }}" method="POST">
-                                        @csrf
-
-                                        <div class="row">
-                                            {{-- Full name --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <input id="name" name="name" type="text"
-                                                        placeholder="Full Name" value="{{ old('name') }}" required>
-                                                    @error('name')
-                                                        <span class="text-danger d-block mt-1">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-
-                                            {{-- Phone --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <input id="phone" name="phone" type="text" placeholder="Phone"
-                                                        value="{{ old('phone') }}" required>
-                                                    @error('phone')
-                                                        <span class="text-danger d-block mt-1">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-
-                                            {{-- Email --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <input id="email" name="email" type="email" placeholder="Email"
-                                                        value="{{ old('email') }}" required>
-                                                    @error('email')
-                                                        <span class="text-danger d-block mt-1">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-
-                                            {{-- Password --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <input id="password" name="password" type="password"
-                                                        placeholder="Password" required>
-                                                    @error('password')
-                                                        <span class="text-danger d-block mt-1">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-
-                                            {{-- Confirm password --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <input id="password_confirmation" name="password_confirmation"
-                                                        type="password" placeholder="Confirm Password" required>
-                                                </div>
-                                            </div>
-
-                                            {{-- Terms --}}
-                                            <div class="col-sm-12 col-12 mb-20">
-                                                <div class="checkbox style3">
-                                                    <input type="checkbox" id="terms" name="terms"
-                                                        {{ old('terms') ? 'checked' : '' }} required>
-                                                    <label for="terms">
-                                                        I Agree with the <a class="link style1" href="#">Terms &amp;
-                                                            conditions</a>
-                                                    </label>
-                                                </div>
-                                                @error('terms')
-                                                    <span class="text-danger d-block mt-1">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-
-                                            {{-- Submit --}}
-                                            <div class="col-lg-12">
-                                                <div class="form-group">
-                                                    <button class="btn style1">
-                                                        Register Now
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-md-12">
-                                                <p class="mb-0">Have an Account?
-                                                    <a class="link style1" href="{{ route('get.login') }}">Sign In</a>
-                                                </p>
-                                            </div>
-                                        </div><!-- /.row -->
-                                    </form>
-                                </div><!-- /.login-body -->
-                            </div><!-- /.login-form -->
-                        </div><!-- /.login-form-wrap -->
-                    </div>
-                </div>
-            </div>
-        </section>
-        <!-- Account Section end -->
-
-    </div><!-- /.content-wrapper -->
+    </div>
 @endsection

@@ -35,12 +35,13 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($request->only('email', 'password'))) {
+        if (Auth::attempt($request->only('email', 'password'), $request->has('remember'))) {
             if (auth()->user()->hasRole('user')) {
                 if (auth()->user()->fields->status == AppConst::INACTIVE) {
                     Auth::logout();
                     return back()->with('error', 'Your account is deactivated. Please contact support.');
                 }
+                return redirect()->route('home')->with('success', 'Login successful!');
             } else {
                 Auth::logout();
                 return back()->with('error', 'Unauthorized role. Please contact support.');
@@ -50,39 +51,53 @@ class AuthController extends Controller
         return back()->with('error', 'Invalid credentials.');
     }
 
+
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255', // first name
+            'last_name' => 'nullable|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
             'phone' => 'required|string|max:20',
-            'terms'                 => 'accepted',
+            'password' => 'required|string|min:8|confirmed',
+            'terms' => 'accepted',
         ]);
+
         DB::beginTransaction();
+
         try {
+            // Combine full name
+            $fullName = $request->name . ($request->last_name ? ' ' . $request->last_name : '');
+
+            // Create user
             $user = User::create([
-                'name' => $request->name,
+                'name' => $fullName,
                 'email' => $request->email,
                 'password' => bcrypt($request->password),
             ]);
+
+            // Save extra fields (phone etc.)
             $user->fields()->create([
                 'phone' => $request->phone,
+                'username' => Str::lower(Str::substr($request->email, 0, 5) . Str::random(5))
             ]);
-            $user->assignRole('user');
 
-            // $admin = User::role('admin')->first();
-            // $admin->notify(new UserRegisteredNotification($user));
+            // Assign default role
+            $user->assignRole($role);
 
+            // Optional: notify admin or auto-login user
             // Auth::login($user);
+            // User::role('admin')->first()?->notify(new UserRegisteredNotification($user));
 
             DB::commit();
+
             return redirect()->back()->with('success', 'Registration successful – welcome aboard!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('registerError', 'Registration failed. Please try again.');
+            return redirect()->back()->with('error', 'Registration failed. Please try again.')->withInput();
         }
     }
+
 
     public function logout(Request $request)
     {

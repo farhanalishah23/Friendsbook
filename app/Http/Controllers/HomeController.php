@@ -34,10 +34,14 @@ class HomeController extends Controller
 
         // $bannerImageSetting = SiteSetting::where('key', 'banner_image')->first();
         // $landingBannerImage = $bannerImageSetting?->getFirstMediaUrl('banner_image');
-        $homePage = SiteSetting::where('key', 'home_page')->first();
-        $homePageContent = json_decode($homePage?->value);
-
-        return view('home', compact('homePage', 'homePageContent'));
+        // $homePage = SiteSetting::where('key', 'home_page')->first();
+        // $homePageContent = json_decode($homePage?->value);
+        // dd(auth()->check(), auth()->user()->hasRole('user'));
+        if(auth()->check() && auth()->user()->hasRole('user')) {
+            return view('home');
+        }else {
+            return view('user.auth.login');
+        }
     }
 
     public function aboutUs()

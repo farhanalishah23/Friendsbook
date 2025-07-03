@@ -8,13 +8,14 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\User\SocialAuthController;
 use App\Http\Controllers\Admin\SiteSettingController;
-use App\Http\Controllers\Admin\ManageAdReviewController;
-use App\Http\Controllers\Admin\AuthController as AdminAuthController;
-use App\Http\Controllers\User\AuthController as UserAuthController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\ManageAdReviewController;
+use App\Http\Controllers\User\AuthController as UserAuthController;
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 
 
 Route::group(['middleware' => ['guest']], function () {
@@ -40,7 +41,8 @@ Route::group(['middleware' => ['guest']], function () {
 });
 
 Route::get('/', [HomeController::class, 'home'])->name('home');
-
+Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
 Route::get('terms', [HomeController::class, 'terms'])->name('terms');
 Route::get('about-us', [HomeController::class, 'aboutUs'])->name('aboutUs');
@@ -51,8 +53,13 @@ Route::get('privacy-policy', [HomeController::class, 'privacyPolicy'])->name('pr
 Route::post('/newsletter/subscribe', [HomeController::class, 'subscribe'])->name('newsletter.subscribe');
 
 
+
+Route::middleware(['auth', 'role:user', 'checkUserStatus'])->group(function () {
+    Route::get('{username}/timeline', [UserDashboardController::class, 'timeline'])->name('timeline');
+});
+
+
 Route::middleware(['auth', 'role:user', 'checkUserStatus'])->as('user.')->prefix('user/')->group(function () {
-    Route::get('dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
     Route::get('logout', [UserAuthController::class, 'logout'])->name('logout');
     Route::get('profile', [UserAuthController::class, 'getProfile'])->name('getProfile');
     Route::put('profile', [UserAuthController::class, 'updateProfile'])->name('updateProfile');

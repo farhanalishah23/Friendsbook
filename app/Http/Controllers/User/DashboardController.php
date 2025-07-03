@@ -11,23 +11,16 @@ use App\Notifications\UserDepositSubmittedNotification;
 class DashboardController extends Controller
 {
 
-    public function dashboard()
+    public function timeline($username)
     {
-        $user = auth()->user()->load('deposits');
+        $user = User::whereHas('fields', function ($query) use ($username) {
+            $query->where('username', $username);
+        })->first();
 
-        $dashboardStats = [
-            'total_balance' => $user->fields->balance,
-            'total_deposits' => $user->deposits->sum('amount'),
-            'pending_deposits' => $user->deposits->where('status', 'pending')->sum('amount'),
-            'approved_deposits' => $user->deposits->where('status', 'approved')->sum('amount'),
-            'rejected_deposits' => $user->deposits->where('status', 'rejected')->sum('amount'),
-            'total_withdrawals' => $user->withdrawals->sum('amount'),
-            'pending_withdrawals' => $user->withdrawals->where('status', 'pending')->sum('amount'),
-            'approved_withdrawals' => $user->withdrawals->where('status', 'approved')->sum('amount'),
-            'rejected_withdrawals' => $user->withdrawals->where('status', 'rejected')->sum('amount'),
-        ];
-
-        return view('user.dashboard', compact('user', 'dashboardStats'));
+        if (!$user) {
+            abort(404);
+        }
+        return view('user.timeline', compact('user'));
     }
 
     public function withdrawals()
