@@ -31,7 +31,7 @@
                     </li>
                 </ul>
 
-                <button type="button"
+                {{-- <button type="button"
                     class="flex items-center gap-4 py-2 px-4 w-full font-medium text-sm text-black dark:text-white"
                     uk-toggle="target: #show__more; cls: !hidden uk-animation-fade">
                     <svg class="bg-gray-200 rounded-full w-6 h-6 dark:bg-slate-700" fill="currentColor"
@@ -42,7 +42,7 @@
                     </svg>
                     <span id="show__more"> See More </span>
                     <span class="!hidden" id="show__more"> See Less </span>
-                </button>
+                </button> --}}
 
             </nav>
 
