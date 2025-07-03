@@ -1000,7 +1000,7 @@
                     </div>
 
                     <!-- Pro Members -->
-                    <div class="box p-5 px-6 border1 dark:bg-dark2">
+                    {{-- <div class="box p-5 px-6 border1 dark:bg-dark2">
 
                         <div class="flex justify-between text-black dark:text-white">
                             <h3 class="font-bold text-base"> Pro Members </h3>
@@ -1091,10 +1091,10 @@
                         </div>
 
 
-                    </div>
+                    </div> --}}
 
                     <!-- Trends -->
-                    <div class="box p-5 px-6 border1 dark:bg-dark2">
+                    {{-- <div class="box p-5 px-6 border1 dark:bg-dark2">
 
                         <div class="flex justify-between text-black dark:text-white">
                             <h3 class="font-bold text-base"> Trends for you </h3>
@@ -1159,7 +1159,7 @@
                         </div>
 
 
-                    </div>
+                    </div> --}}
 
                 </div>
             </div>
