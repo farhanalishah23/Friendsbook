@@ -17,7 +17,7 @@
                         <div class="breadcrumb-title">
                             <h2>About Us</h2>
                             <ul class="breadcrumb-menu list-style">
-                                <li><a href="{{ route('home') }}">Home </a></li>
+                                <li><a href="{{ route('feed') }}">Home </a></li>
                                 <li>About Us</li>
                             </ul>
                         </div>

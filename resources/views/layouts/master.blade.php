@@ -45,11 +45,11 @@
 </head>
 
 <body>
-    <div id="global-loader"
+    {{-- <div id="global-loader"
         style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 9999; text-align: center; padding-top: 340px;">
         <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
         </div>
-    </div>
+    </div> --}}
 
     <!-- Main Content -->
     <div id="wrapper">
@@ -60,7 +60,7 @@
 
     @include('includes.chatbox')
     @include('includes.post-review-modal')
-    @include('includes.create-status')
+    @include('includes.create-post')
     @include('includes.create-story')
 
 

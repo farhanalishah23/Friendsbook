@@ -32,7 +32,7 @@ class UserStatusUpdatedNotification extends Notification implements ShouldQueue
             ->subject('Account Status Updated')
             ->greeting("Hello! {$this->user->name}.")
             ->line("Your account status has been updated to (" . formatLabel($this->user->fields->status) . ").")
-            ->action('View Account', route('home'))  // Add a link to the profile or account page
+            ->action('View Account', route('feed'))  // Add a link to the profile or account page
             ->line('Thank you for using our application!');
     }
 

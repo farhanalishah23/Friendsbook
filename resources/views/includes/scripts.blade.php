@@ -22,9 +22,11 @@
 
 
 <!-- Local JS -->
+<script src="{{ asset('assets/js/jquery.min.js') }}"></script>
 <script src="{{ asset('assets/js/uikit.min.js') }}"></script>
 <script src="{{ asset('assets/js/simplebar.js') }}"></script>
 <script src="{{ asset('assets/js/script.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 <!-- Ionicons -->
 <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>

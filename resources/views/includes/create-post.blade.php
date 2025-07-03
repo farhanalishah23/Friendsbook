@@ -1,0 +1,246 @@
+<!-- create status -->
+<div class="hidden lg:p-20 uk- open" id="create-status" uk-modal="">
+    <div
+        class="uk-modal-dialog tt relative overflow-hidden mx-auto bg-white shadow-xl rounded-lg md:w-[520px] w-full dark:bg-dark2">
+
+        <div class="text-center py-4 border-b mb-0 dark:border-slate-700">
+            <h2 class="text-sm font-medium text-black"> Create Status </h2>
+
+            <!-- close button -->
+            <button type="button" class="button-icon absolute top-0 right-0 m-2.5 uk-modal-close">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="space-y-5 mt-3 p-2">
+            <textarea
+                class="w-full !text-black placeholder:!text-black !bg-white !border-transparent focus:!border-transparent focus:!ring-transparent !font-normal !text-xl dark:!text-white dark:placeholder:!text-white dark:!bg-slate-800"
+                name="content" id="status-content" rows="6" placeholder="What do you have in mind?"></textarea>
+        </div>
+
+        <div class="previews-data flex gap-3 flex-wrap px-3"></div>
+        <div class="progress-bar-wrapper hidden px-3">
+            <progress id="upload-progress" value="0" max="100" class="w-full h-1"></progress>
+        </div>
+
+        <input type="file" name="images[]" id="status-image" accept="image/*" multiple hidden>
+        <input type="file" name="videos[]" id="status-video" accept="video/*" multiple hidden>
+
+        <div class="flex items-center gap-2 text-sm py-2 px-4 font-medium flex-wrap">
+            <button type="button" id="upload-image"
+                class="flex items-center gap-1.5 bg-sky-50 text-sky-600 rounded-full py-1 px-2 border-2 border-sky-100 dark:bg-sky-950 dark:border-sky-900">
+                <ion-icon name="image" class="text-base"></ion-icon>
+                Image
+            </button>
+            <button type="button" id="upload-video"
+                class="flex items-center gap-1.5 bg-teal-50 text-teal-600 rounded-full py-1 px-2 border-2 border-teal-100 dark:bg-teal-950 dark:border-teal-900">
+                <ion-icon name="videocam" class="text-base"></ion-icon>
+                Video
+            </button>
+        </div>
+
+        <div class="p-5 flex justify-between items-center">
+            <div>
+                {{-- <button
+                    class="inline-flex items-center py-1 px-2.5 gap-1 font-medium text-sm rounded-full bg-slate-50 border-2 border-slate-100 group aria-expanded:bg-slate-100 aria-expanded: dark:text-white dark:bg-slate-700 dark:border-slate-600"
+                    type="button">
+                    Everyone
+                    <ion-icon name="chevron-down-outline"
+                        class="text-base duration-500 group-aria-expanded:rotate-180"></ion-icon>
+                </button> --}}
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="create-status-btn"
+                    class="button bg-blue-500 text-white py-2 px-12 text-[14px]">
+                    Post
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery Ajax Script -->
+@push('scripts')
+    <script>
+        function showToast(message, status = 'error') {
+            toastr.options = {
+                "positionClass": "toast-top-right",
+                "timeOut": "3000",
+            };
+
+            if (status === 'success') {
+                toastr.success(message);
+            } else if (status === 'warning') {
+                toastr.warning(message);
+            } else {
+                toastr.error(message);
+            }
+        }
+
+        // Media Preview
+        function resetPreview() {
+            $('#status-preview').remove(); // remove if already present
+        }
+        let selectedFiles = {
+            images: [],
+            videos: []
+        };
+
+        function createPreview(file, type) {
+            let index = Date.now() + Math.random(); // unique identifier
+            let previewHTML =
+                `<div class="relative preview-item" data-type="${type}" data-index="${index}">
+            ${type === 'image'
+                ? `<img src="${URL.createObjectURL(file)}" class="rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;" />`
+                : `<video controls class="w-full rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;">
+                            <source src="${URL.createObjectURL(file)}" type="${file.type}">
+                        </video>`
+            }
+            <button type="button" class="absolute top-1 right-1 text-white bg-black bg-opacity-50 rounded-full p-1 text-xs remove-preview" title="Remove">&times;</button>
+        </div>`;
+
+            $('.previews-data').append(previewHTML);
+
+            // Push into selectedFiles only here
+            selectedFiles[type + 's'].push({
+                file,
+                index
+            });
+        }
+
+
+
+        function resetCreateStatusForm() {
+            $('#status-content').val('');
+            $('#status-image').val('');
+            $('#status-video').val('');
+            $('.previews-data').empty(); // removes all preview media
+            selectedFiles = {
+                images: [],
+                videos: []
+            }; // reset selection
+        }
+
+
+
+        $(document).ready(function() {
+            $(document).on('click', '.remove-preview', function() {
+                const $preview = $(this).closest('.preview-item');
+                const index = $preview.data('index');
+                const type = $preview.data('type');
+
+                selectedFiles[type + 's'] = selectedFiles[type + 's'].filter(f => f.index !== index);
+                $preview.remove();
+            });
+
+
+            // Clear when modal hides
+            UIkit.util.on('#create-status', 'hidden', function() {
+                resetCreateStatusForm();
+            })
+
+            $('#upload-image').on('click', function() {
+                $('#status-video').val(''); // Clear video if image is being selected
+                $('#status-image').click();
+            });
+
+            $('#upload-video').on('click', function() {
+                $('#status-image').val(''); // Clear image if video is being selected
+                $('#status-video').click();
+            });
+
+            $('#status-image').on('change', function() {
+                const files = Array.from(this.files);
+                for (const file of files) {
+                    if (!file.type.startsWith('image/')) continue;
+                    createPreview(file, 'image');
+                }
+                this.value = ''; // reset input
+            });
+
+            $('#status-video').on('change', function() {
+                const files = Array.from(this.files);
+                for (const file of files) {
+                    if (!file.type.startsWith('video/')) continue;
+                    createPreview(file, 'video');
+                }
+                this.value = ''; // reset input
+            });
+
+
+
+            $('#create-status-btn').on('click', function() {
+                let formData = new FormData();
+                let content = $('#status-content').val().trim();
+
+                if (selectedFiles.images.length > 0 && selectedFiles.videos.length > 0) {
+                    showToast('Please upload either images or videos, not both.');
+                    return;
+                }
+
+                if (!content && selectedFiles.images.length === 0 && selectedFiles.videos.length === 0) {
+                    showToast('Please write something or upload media.');
+                    return;
+                }
+
+
+                formData.append('content', content);
+                formData.append('_token', '{{ csrf_token() }}');
+
+                selectedFiles.images.forEach(fileObj => {
+                    formData.append('images[]', fileObj.file);
+                });
+
+                selectedFiles.videos.forEach(fileObj => {
+                    formData.append('videos[]', fileObj.file);
+                });
+
+                $.ajax({
+                    url: '{{ route('posts.store') }}',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    xhr: function() {
+                        let xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener("progress", function(evt) {
+                            if (evt.lengthComputable) {
+                                let percent = Math.round((evt.loaded / evt.total) *
+                                    100);
+                                $('#upload-progress').val(percent);
+                            }
+                        }, false);
+                        return xhr;
+                    },
+                    beforeSend: function() {
+                        $('#upload-progress').val(0);
+                        $('.progress-bar-wrapper').removeClass('hidden');
+                        $('#create-status-btn').text('Posting...').prop('disabled', true);
+                    },
+                    success: function(res) {
+                        if (res.success) {
+                            $('#feed-container').prepend(res.post_html);
+                            UIkit.modal('#create-status').hide();
+                            resetCreateStatusForm();
+                            showToast('Post created successfully.', 'success');
+                        } else {
+                            showToast(res.message || 'Something went wrong!');
+                        }
+                    },
+                    error: function(xhr) {
+                        let msg = xhr.responseJSON?.message || 'Validation failed!';
+                        showToast(msg);
+                    },
+                    complete: function() {
+                        $('#create-status-btn').text('Post').prop('disabled', false);
+                        $('.progress-bar-wrapper').addClass('hidden');
+                    }
+                });
+            });
+
+        });
+    </script>
+@endpush

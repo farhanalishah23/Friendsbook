@@ -19,6 +19,7 @@
 <!-- CSS files -->
 <link rel="stylesheet" href="{{ asset('assets/css/tailwind.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
 
 <!-- Google Font -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap"

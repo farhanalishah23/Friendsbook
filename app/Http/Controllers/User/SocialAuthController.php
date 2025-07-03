@@ -27,7 +27,7 @@ class SocialAuthController extends Controller
             if ($user) {
                 // Existing user — log in
                 Auth::login($user, true);
-                return redirect()->route('home')->with('success', 'Logged in with Google successfully.');
+                return redirect()->route('feed')->with('success', 'Logged in with Google successfully.');
             }
 
             // Step 2: Create new user
@@ -58,7 +58,7 @@ class SocialAuthController extends Controller
 
             // Step 5: Log the new user in
             Auth::login($user, true);
-            return redirect()->route('home')->with('success', 'Account created and logged in with Google.');
+            return redirect()->route('feed')->with('success', 'Account created and logged in with Google.');
         } catch (\Exception $e) {
             return redirect()->route('get.login')->with('error', 'Google login failed. Please try again.');
         }

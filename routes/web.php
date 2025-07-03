@@ -5,6 +5,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\AdReviewController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\User\PostController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -40,7 +41,8 @@ Route::group(['middleware' => ['guest']], function () {
     Route::post('password/update', [UserAuthController::class, 'updatePasswordSubmit'])->name('password.update.submit');
 });
 
-Route::get('/', [HomeController::class, 'home'])->name('home');
+Route::get('/', [HomeController::class, 'feed'])->name('feed');
+Route::get('/feed/load-more', [PostController::class, 'loadMoreFeed'])->name('loadMoreFeed');
 Route::get('auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
@@ -66,7 +68,6 @@ Route::middleware(['auth', 'role:user', 'checkUserStatus'])->as('user.')->prefix
     Route::get('settings', [UserAuthController::class, 'getSettings'])->name('getSettings');
     Route::put('change-password', [UserAuthController::class, 'changePassword'])->name('changePassword');
     // Route::get('notifications', [UserDashboardController::class, 'getNotifications'])->name('notifications');
-    Route::get('dashboard', [UserDashboardController::class, 'dashboard'])->name('dashboard');
 
     Route::get('widthdrals', [UserDashboardController::class, 'withdrawals'])->name('withdrawals');
     Route::post('withdrawal', [UserDashboardController::class, 'withdrawalSubmit'])->name('withdrawals.store');
@@ -90,6 +91,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllNotificationsAsRead'])
         ->name('markAllNotificationsAsRead');
     Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+
+    Route::resource('posts', PostController::class)->only(['store', 'update', 'destroy']);
+    Route::post('posts/{post}/like', [PostController::class, 'like']);
+    Route::post('posts/{post}/comment', [PostController::class, 'comment']);
 });
 
 

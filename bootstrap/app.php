@@ -23,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'auth' => Authenticate::class,
             'guest' => RedirectIfAuthenticated::class,
-            'prevent.seller' => PreventSeller::class,
             'checkUserStatus' => CheckUserStatus::class,
         ]);
     })

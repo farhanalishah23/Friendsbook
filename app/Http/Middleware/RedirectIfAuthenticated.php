@@ -21,7 +21,7 @@ class RedirectIfAuthenticated
         }
 
         if (Auth::check() && Auth::user()->hasRole('user')) {
-            return redirect()->route('home');
+            return redirect()->route('feed');
         }
 
         return $next($request);

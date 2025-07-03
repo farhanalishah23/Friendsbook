@@ -204,7 +204,7 @@ if (!function_exists('getMediaUrl')) {
 if (!function_exists('getUserProfileImage')) {
     function getUserProfileImage($model, string $collection = 'profile_image', string $default = 'assets/images/avatars/avatar-2.jpg'): ?string
     {
-        return $model->getFirstMediaUrl($collection) ?: $default;
+        return $model->getFirstMediaUrl($collection) ?: asset($default);
     }
 }
 

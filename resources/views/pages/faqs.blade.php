@@ -18,7 +18,7 @@
                         <div class="breadcrumb-title">
                             <h2>Frequently Asked Questions</h2>
                             <ul class="breadcrumb-menu list-style">
-                                <li><a href="{{ route('home') }}">Home </a></li>
+                                <li><a href="{{ route('feed') }}">Home </a></li>
                                 <li>FAQ</li>
                             </ul>
                         </div>

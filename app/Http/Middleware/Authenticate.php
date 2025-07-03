@@ -21,7 +21,7 @@ class Authenticate extends Middleware
             // }
 
             return route('get.login');
-            // return route('home');
+            // return route('feed');
         }
         return null; // JSON request gets 401 response
     }

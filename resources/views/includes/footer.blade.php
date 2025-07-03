@@ -6,7 +6,7 @@
         <div class="row pt-100 pb-75">
             <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6">
                 <div class="footer-widget">
-                    <a href="{{ route('home') }}" class="footer-logo">
+                    <a href="{{ route('feed') }}" class="footer-logo">
                         <img src="{{ getSiteLogoUrl() }}" alt="Image">
                     </a>
                     <p class="comp-desc">
@@ -143,7 +143,7 @@
         </div>
     </div>
     <div class="copyright-text">
-        <p><i class="ri-copyright-line"></i>All Rights Reserved By <a href="{{ route('home') }}"
+        <p><i class="ri-copyright-line"></i>All Rights Reserved By <a href="{{ route('feed') }}"
                 target="_blank">Bank App</a></p>
     </div>
 </footer>

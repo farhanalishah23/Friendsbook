@@ -41,7 +41,7 @@ class AuthController extends Controller
                     Auth::logout();
                     return back()->with('error', 'Your account is deactivated. Please contact support.');
                 }
-                return redirect()->route('home')->with('success', 'Login successful!');
+                return redirect()->route('feed')->with('success', 'Login successful!');
             } else {
                 Auth::logout();
                 return back()->with('error', 'Unauthorized role. Please contact support.');
@@ -141,7 +141,9 @@ class AuthController extends Controller
 
     public function getSettings()
     {
-        return view('user.auth.settings');
+        $user = auth()->user();
+
+        return view('user.auth.settings', compact('user'));
     }
 
     public function changePassword(UserUpdatePasswordRequest $request)

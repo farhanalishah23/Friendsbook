@@ -12,7 +12,7 @@
 
                 <ul>
                     <li class="active">
-                        <a href="{{ route('timeline', auth()->user()->fields->username) }}">
+                        <a href="{{ route('feed') }}">
                             <img src="{{ asset('assets/images/icons/home.png') }}" alt="feeds" class="w-6">
                             <span> Feed </span>
                         </a>

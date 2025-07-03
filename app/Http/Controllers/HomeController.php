@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Models\User;
 use App\Models\CarAd;
 use App\Models\ContactUs;
@@ -27,19 +28,16 @@ use App\Notifications\NewNewsletterSubscriberNotification;
 
 class HomeController extends Controller
 {
-    public function home()
+    public function feed(Request $request)
     {
-        // $bannerHeading = siteSetting($bannerHeadingKey) ?? 'Your default heading here';
-        // $bannerDescription = siteSetting($bannerDescriptionKey) ?? 'Your default description here';
+        if (auth()->check() && auth()->user()->hasRole('user')) {
+            $user = auth()->user();
 
-        // $bannerImageSetting = SiteSetting::where('key', 'banner_image')->first();
-        // $landingBannerImage = $bannerImageSetting?->getFirstMediaUrl('banner_image');
-        // $homePage = SiteSetting::where('key', 'home_page')->first();
-        // $homePageContent = json_decode($homePage?->value);
-        // dd(auth()->check(), auth()->user()->hasRole('user'));
-        if(auth()->check() && auth()->user()->hasRole('user')) {
-            return view('home');
-        }else {
+            $posts = Post::with(['user', 'media', 'comments.user'])->latest()->take(10)->get();
+            return view('user.feed', compact('posts'));
+
+            // return view('user.feed', compact('user'));
+        } else {
             return view('user.auth.login');
         }
     }

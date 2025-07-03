@@ -18,7 +18,7 @@
                         <div class="breadcrumb-title">
                             <h2>Update Password</h2>
                             <ul class="breadcrumb-menu list-style">
-                                <li><a href="{{ route('home') }}">Home</a></li>
+                                <li><a href="{{ route('feed') }}">Home</a></li>
                                 <li>Update Password</li>
                             </ul>
                         </div>

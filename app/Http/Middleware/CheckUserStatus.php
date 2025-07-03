@@ -17,7 +17,7 @@ class CheckUserStatus
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Auth::check() && Auth::user()->hasRole('seller') && Auth::user()->fields->status == 'inactive') {
+        if (Auth::check() && Auth::user()->hasRole('user') && Auth::user()->fields->status == 'inactive') {
             Auth::logout();
             return redirect()->route('get.login')->with('error', 'Your account is inactive. Please contact support.');
         }
