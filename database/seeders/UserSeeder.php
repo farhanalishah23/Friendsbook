@@ -42,6 +42,7 @@ class UserSeeder extends Seeder
         // Assign the user role to the user user
         $user->assignRole($userRole);
         $user->fields()->create([
+            'username' => 'dummyuser',
             'phone' => '0987654321',
             'status' => 'active',
         ]);
