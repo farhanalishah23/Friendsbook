@@ -200,7 +200,7 @@
                         </div>
 
                         <!-- list -->
-                        <ul class="-m-1 mt-4 pb-1 text-xs text-gray-500 dark:text-white"
+                        {{-- <ul class="-m-1 mt-4 pb-1 text-xs text-gray-500 dark:text-white"
                             uk-scrollspy="target: > li; cls: uk-animation-scale-up , uk-animation-slide-bottom-small ;repeat: true">
 
                             <li
@@ -261,7 +261,7 @@
                                     <div class="mt-1"> play game with friends have fun. </div>
                                 </div>
                             </li>
-                        </ul>
+                        </ul> --}}
                     </div>
 
                     <!-- notification -->
