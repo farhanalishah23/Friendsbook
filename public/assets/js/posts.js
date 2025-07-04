@@ -68,48 +68,6 @@ $(document).on("click", ".edit-post-btn", function (e) {
     UIkit.modal("#edit-post-modal").show();
 });
 
-$(document).on("click", ".like-button", function () {
-    const postId = $(this).data("post-id");
-    $.post(`/posts/${postId}/like`, {}, function (res) {
-        if (res.success) {
-            $(`.like-count-${postId}`).text(res.likes);
-        }
-    });
-});
-
-$(document).on("click", ".comment-toggle", function () {
-    const postId = $(this).data("post-id");
-    $(`.comments-container-${postId}`).toggleClass("hidden");
-});
-
-$(document).on("submit", ".add-comment-form", function (e) {
-    e.preventDefault();
-    const postId = $(this).data("post-id");
-    const comment = $(this).find('input[name="comment"]').val();
-    const form = $(this);
-
-    $.post(
-        `/posts/${postId}/comment`,
-        {
-            comment,
-        },
-        function (res) {
-            if (res.success) {
-                form.prev(".space-y-3").append(`
-                    <div class="flex gap-2 items-start">
-                        <img src="{{ getUserProfileImage(auth()->user(), 'profile_image') }}" class="w-6 h-6 rounded-full">
-                        <div>
-                            <div class="font-medium text-black dark:text-white">{{ auth()->user()->name }}</div>
-                            <div>${res.comment.body}</div>
-                        </div>
-                    </div>
-                `);
-                form.find('input[name="comment"]').val("");
-            }
-        }
-    );
-});
-
 $(document).on("click", ".delete-post", function (e) {
     e.preventDefault();
     let postId = $(this).data("post-id");
@@ -128,5 +86,110 @@ $(document).on("click", ".delete-post", function (e) {
             }
         },
         error: () => showToast("Error deleting post."),
+    });
+});
+
+$(document).on("click", ".comment-toggle", function () {
+    let postId = $(this).data("post-id");
+    $(`.comments-container-${postId}`).toggleClass("hidden");
+});
+
+$(document).on("click", ".like-button", function () {
+    const postId = $(this).data("post-id");
+    $.post(
+        `/posts/${postId}/like`,
+        { _token: $('meta[name="csrf-token"]').attr("content") },
+        function (response) {
+            $(`.like-count-${postId}`).text(response.likes_count);
+            const icon = button.querySelector("ion-icon");
+            if (response.liked) {
+                icon.setAttribute("name", "thumbs-up");
+                button.classList.remove("text-gray-500", "bg-gray-100");
+                button.classList.add("text-blue-500", "bg-blue-100");
+            } else {
+                icon.setAttribute("name", "thumbs-up-outline");
+                button.classList.remove("text-blue-500", "bg-blue-100");
+                button.classList.add("text-gray-500", "bg-gray-100");
+            }
+        }
+    );
+});
+
+$(document).on("submit", ".add-comment-form", function (e) {
+    e.preventDefault();
+    const postId = $(this).data("post-id");
+    const input = $(this).find('input[name="comment"]');
+    const comment = input.val();
+
+    if (!comment.trim()) return;
+
+    $.post(
+        `/posts/${postId}/comment`,
+        {
+            _token: $('meta[name="csrf-token"]').attr("content"),
+            comment: comment,
+        },
+        function (res) {
+            $(`.comments-container-${postId} .space-y-3`).append(
+                res.comment_html
+            );
+            input.val("");
+        }
+    );
+});
+
+$(document).on("click", ".show-all-comments", function () {
+    const url = $(this).data("url");
+
+    $.get(url, function (res) {
+        $("#all-comments-content").html(res.html);
+        UIkit.modal("#all-comments-modal").show();
+    });
+});
+
+$(document).on("click", ".load-more-comments", function () {
+    let btn = $(this);
+    let url = btn.data("url");
+    let postId = btn.data("post-id");
+
+    $.get(url, function (response) {
+        $("#full-comments-list-" + postId).append(
+            $(response.html)
+                .find("#full-comments-list-" + postId)
+                .html()
+        );
+
+        if (!response.hasMorePages) {
+            btn.remove();
+        } else {
+            btn.data("url", response.nextPageUrl);
+        }
+    });
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".share-button").forEach((button) => {
+        button.addEventListener("click", function () {
+            const url = this.dataset.postUrl;
+
+            // Try native share (on mobile)
+            if (navigator.share) {
+                navigator
+                    .share({
+                        title: "Check this post!",
+                        url: url,
+                    })
+                    .catch(console.error);
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(url).then(() => {
+                    UIkit.notification({
+                        message: "Link copied to clipboard!",
+                        status: "primary",
+                        timeout: 2000,
+                    });
+                });
+            }
+        });
     });
 });

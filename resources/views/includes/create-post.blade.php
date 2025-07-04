@@ -1,5 +1,5 @@
 <!-- create status -->
-<div class="hidden lg:p-20 uk- open" id="create-status" uk-modal="">
+<div class="hidden lg:p-20 uk- open" id="create-post" uk-modal="">
     <div
         class="uk-modal-dialog tt relative overflow-hidden mx-auto bg-white shadow-xl rounded-lg md:w-[520px] w-full dark:bg-dark2">
 
@@ -53,7 +53,7 @@
                 </button> --}}
             </div>
             <div class="flex items-center gap-2">
-                <button type="button" id="create-status-btn"
+                <button type="button" id="create-post-btn"
                     class="button bg-blue-500 text-white py-2 px-12 text-[14px]">
                     Post
                 </button>
@@ -65,21 +65,6 @@
 <!-- jQuery Ajax Script -->
 @push('scripts')
     <script>
-        function showToast(message, status = 'error') {
-            toastr.options = {
-                "positionClass": "toast-top-right",
-                "timeOut": "3000",
-            };
-
-            if (status === 'success') {
-                toastr.success(message);
-            } else if (status === 'warning') {
-                toastr.warning(message);
-            } else {
-                toastr.error(message);
-            }
-        }
-
         // Media Preview
         function resetPreview() {
             $('#status-preview').remove(); // remove if already present
@@ -138,7 +123,7 @@
 
 
             // Clear when modal hides
-            UIkit.util.on('#create-status', 'hidden', function() {
+            UIkit.util.on('#create-post', 'hidden', function() {
                 resetCreateStatusForm();
             })
 
@@ -172,7 +157,7 @@
 
 
 
-            $('#create-status-btn').on('click', function() {
+            $('#create-post-btn').on('click', function() {
                 let formData = new FormData();
                 let content = $('#status-content').val().trim();
 
@@ -218,12 +203,12 @@
                     beforeSend: function() {
                         $('#upload-progress').val(0);
                         $('.progress-bar-wrapper').removeClass('hidden');
-                        $('#create-status-btn').text('Posting...').prop('disabled', true);
+                        $('#create-post-btn').text('Posting...').prop('disabled', true);
                     },
                     success: function(res) {
                         if (res.success) {
                             $('#feed-container').prepend(res.post_html);
-                            UIkit.modal('#create-status').hide();
+                            UIkit.modal('#create-post').hide();
                             resetCreateStatusForm();
                             showToast('Post created successfully.', 'success');
                         } else {
@@ -235,7 +220,7 @@
                         showToast(msg);
                     },
                     complete: function() {
-                        $('#create-status-btn').text('Post').prop('disabled', false);
+                        $('#create-post-btn').text('Post').prop('disabled', false);
                         $('.progress-bar-wrapper').addClass('hidden');
                     }
                 });

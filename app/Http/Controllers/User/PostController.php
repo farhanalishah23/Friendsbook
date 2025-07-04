@@ -52,6 +52,11 @@ class PostController extends Controller
         }
     }
 
+    public function show(Post $post)
+    {
+        return view('user.components.timeline-post', compact('post'));
+    }
+
     public function update(Request $request, Post $post)
     {
         $request->validate([
@@ -72,25 +77,82 @@ class PostController extends Controller
         return response()->json(['success' => true]);
     }
 
-
-
     public function loadMoreFeed(Request $request)
     {
         $offset = $request->get('offset', 0);
-        $posts = Post::with('user', 'media')
+
+        $posts = Post::with(['user', 'media', 'comments.user']) // eager load relationships
+            ->withCount(['likes', 'comments'])                  // get counts for likes and comments
             ->latest()
             ->skip($offset)
             ->take(10)
             ->get();
 
+        $posts->each(function ($post) {
+            $post->is_liked_by_auth = $post->likes->contains('user_id', auth()->id());
+        });
+
         $postsHtml = "";
-        foreach ($posts as $key => $post) {
+        foreach ($posts as $post) {
             $postsHtml .= view('user.components.timeline-post', compact('post'))->render();
         }
 
         return response()->json([
-            'html' =>   $postsHtml,
+            'html' => $postsHtml,
             'has_more' => $posts->count() === 10
+        ]);
+    }
+
+    public function like(Post $post)
+    {
+        $user = auth()->user();
+
+        $existing = $post->likes()->where('user_id', $user->id)->first();
+        if ($existing) {
+            $existing->delete();
+            $liked = false;
+        } else {
+            $post->likes()->create(['user_id' => $user->id]);
+            $liked = true;
+        }
+
+        return response()->json([
+            'liked' => $liked,
+            'likes_count' => $post->likes()->count(),
+        ]);
+    }
+
+    // Comment on post
+    public function comment(Request $request, Post $post)
+    {
+        $request->validate([
+            'comment' => 'required|string|max:1000',
+        ]);
+
+        $comment = $post->comments()->create([
+            'user_id' => auth()->id(),
+            'body' => $request->comment,
+        ]);
+
+        return response()->json([
+            'comment_html' => view('user.components.single-comment', compact('comment'))->render(),
+            'comments_count' => $post->comments()->count(),
+        ]);
+    }
+
+    public function allComments(Post $post)
+    {
+        $comments = $post->comments()
+            ->with('user')
+            ->latest()
+            ->paginate(10); // paginate 10 comments per page
+
+        $html = view('user.components.post.full-comments', compact('comments', 'post'))->render();
+
+        return response()->json([
+            'html' => $html,
+            'hasMorePages' => $comments->hasMorePages(),
+            'nextPageUrl' => $comments->nextPageUrl()
         ]);
     }
 }

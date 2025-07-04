@@ -78,4 +78,14 @@ class User extends Authenticatable implements HasMedia
     {
         return $this->transactions()->where('type', 'withdrawal');
     }
+
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

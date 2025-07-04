@@ -33,10 +33,17 @@ class HomeController extends Controller
         if (auth()->check() && auth()->user()->hasRole('user')) {
             $user = auth()->user();
 
-            $posts = Post::with(['user', 'media', 'comments.user'])->latest()->take(10)->get();
-            return view('user.feed', compact('posts'));
+            $posts = Post::with(['user', 'media', 'comments.user'])
+                ->withCount(['likes', 'comments'])
+                ->latest()
+                ->take(10)
+                ->get();
 
-            // return view('user.feed', compact('user'));
+            $posts->each(function ($post) {
+                $post->is_liked_by_auth = $post->likes->contains('user_id', auth()->id());
+            });
+
+            return view('user.feed', compact('posts'));
         } else {
             return view('user.auth.login');
         }

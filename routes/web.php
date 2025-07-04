@@ -92,9 +92,11 @@ Route::middleware(['auth'])->group(function () {
         ->name('markAllNotificationsAsRead');
     Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
-    Route::resource('posts', PostController::class)->only(['store', 'update', 'destroy']);
+    Route::resource('posts', PostController::class)->only(['store', 'show', 'update', 'destroy']);
     Route::post('posts/{post}/like', [PostController::class, 'like']);
     Route::post('posts/{post}/comment', [PostController::class, 'comment']);
+    Route::get('posts/{post}/comments', [PostController::class, 'allComments'])->name('posts.comments');
+
 });
 
 

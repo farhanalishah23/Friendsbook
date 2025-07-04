@@ -77,31 +77,6 @@
         });
     }
 
-    function showAlert(type, title = null, message, options = {}) {
-        const defaultTitles = {
-            success: 'Success!',
-            error: 'Oops!',
-        };
-
-        const defaultOptions = {
-            confirmButtonColor: type === 'success' ? '#3085d6' : '#d33',
-            confirmButtonText: type === 'success' ? 'OK' : 'Close'
-        };
-
-        const finalOptions = {
-            ...defaultOptions,
-            ...options
-        };
-
-        Swal.fire({
-            icon: type,
-            // title: swalTitle,
-            title: defaultTitles[type] || title || '',
-            html: message,
-            ...finalOptions
-        });
-    }
-
     function copyToClipboard(text) {
         navigator.clipboard.writeText(text).then(function() {
             const btn = event.target.closest('button');
@@ -142,4 +117,19 @@
             }
         });
     });
+
+    function showToast(message, status = 'error') {
+        toastr.options = {
+            "positionClass": "toast-top-right",
+            "timeOut": "3000",
+        };
+
+        if (status === 'success') {
+            toastr.success(message);
+        } else if (status === 'warning') {
+            toastr.warning(message);
+        } else {
+            toastr.error(message);
+        }
+    }
 </script>

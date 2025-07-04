@@ -154,11 +154,11 @@
 
                         <div class="flex items-center md:gap-3 gap-1">
                             <div class="flex-1 bg-slate-100 hover:bg-opacity-80 transition-all rounded-lg cursor-pointer dark:bg-dark3"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <div class="py-2.5 text-center dark:text-white"> What do you have in mind? </div>
                             </div>
                             <div class="cursor-pointer hover:bg-opacity-80 p-1 px-1.5 rounded-xl transition-all bg-pink-100/60 hover:bg-pink-100 dark:bg-white/10 dark:hover:bg-white/20"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 stroke-pink-600 fill-pink-200/70"
                                     viewBox="0 0 24 24" stroke-width="1.5" stroke="#2c3e50" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -170,7 +170,7 @@
                                 </svg>
                             </div>
                             <div class="cursor-pointer hover:bg-opacity-80 p-1 px-1.5 rounded-xl transition-all bg-sky-100/60 hover:bg-sky-100 dark:bg-white/10 dark:hover:bg-white/20"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 stroke-sky-600 fill-sky-200/70 "
                                     viewBox="0 0 24 24" stroke-width="1.5" stroke="#2c3e50" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -861,7 +861,7 @@
 
 
                     <!-- latest marketplace items -->
-                    <div class="box p-5 px-6 border1 dark:bg-dark2">
+                    {{-- <div class="box p-5 px-6 border1 dark:bg-dark2">
 
                         <div class="flex justify-between text-black dark:text-white">
                             <h3 class="font-bold text-base"> Premium Photos </h3>
@@ -939,7 +939,7 @@
                         </div>
 
 
-                    </div>
+                    </div> --}}
 
                     <!-- online friends -->
                     <div class="box p-5 px-6 border1 dark:bg-dark2">
@@ -1202,11 +1202,22 @@
             </div>
         </div>
 
+        <!-- All Comments Modal -->
+        <div id="all-comments-modal" class="uk-modal-container" uk-modal>
+            <div class="uk-modal-dialog uk-modal-body bg-white dark:bg-dark2 rounded-xl max-w-2xl" style="width: 100%;padding:20px;">
+                <button class="uk-modal-close-default" type="button" uk-close style="float: right"></button>
+                <h3 class="text-lg font-semibold mb-4">All Comments</h3>
+                <div id="all-comments-content" class="max-h-[60vh] overflow-y-auto space-y-4">
+                    <!-- AJAX will inject full comments here -->
+                </div>
+            </div>
+        </div>
+
     </main>
 
 @endsection
 
 
 @push('scripts')
-   <script src="{{ asset('assets/js/posts.js') }}"></script>
+    <script src="{{ asset('assets/js/posts.js') }}"></script>
 @endpush

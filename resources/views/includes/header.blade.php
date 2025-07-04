@@ -150,14 +150,15 @@
                                             <div class="mt-1.5 text-sm font-medium"> Story </div>
                                         </div>
                                     </li>
-                                    <li class="w-28">
+                                    <li class="w-28" uk-toggle="target: #create-post">
                                         <div
-                                            class="p-3 px-4 rounded-lg bg-sky-100/60 text-sky-600 dark:text-white dark:bg-dark4">
+                                            class="p-3 px-4 rounded-lg bg-sky-100/60 text-sky-600 dark:text-white dark:bg-dark4 cursor-pointer">
                                             <ion-icon name="camera" class="text-2xl drop-shadow-md"></ion-icon>
                                             <div class="mt-1.5 text-sm font-medium"> Post </div>
                                         </div>
                                     </li>
-                                    <li class="w-28">
+
+                                    {{-- <li class="w-28">
                                         <div
                                             class="p-3 px-4 rounded-lg bg-purple-100/60 text-purple-600 dark:text-white dark:bg-dark4">
                                             <ion-icon name="videocam" class="text-2xl drop-shadow-md"></ion-icon>
@@ -177,7 +178,7 @@
                                             <ion-icon name="happy" class="text-2xl  drop-shadow-md"></ion-icon>
                                             <div class="mt-1.5 text-sm font-medium"> Status </div>
                                         </div>
-                                    </li>
+                                    </li> --}}
                                 </ul>
                             </div>
 

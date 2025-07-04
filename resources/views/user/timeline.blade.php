@@ -141,11 +141,11 @@
 
                         <div class="flex items-center gap-3">
                             <div class="flex-1 bg-slate-100 hover:bg-opacity-80 transition-all rounded-lg cursor-pointer dark:bg-dark3"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <div class="py-2.5 text-center dark:text-white"> What do you have in mind? </div>
                             </div>
                             <div class="cursor-pointer hover:bg-opacity-80 p-1 px-1.5 rounded-lg transition-all bg-pink-100/60 hover:bg-pink-100"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 stroke-pink-600 fill-pink-200/70"
                                     viewBox="0 0 24 24" stroke-width="1.5" stroke="#2c3e50" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +157,7 @@
                                 </svg>
                             </div>
                             <div class="cursor-pointer hover:bg-opacity-80 p-1 px-1.5 rounded-lg transition-all bg-sky-100/60 hover:bg-sky-100"
-                                uk-toggle="target: #create-status">
+                                uk-toggle="target: #create-post">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 stroke-sky-600 fill-sky-200/70 "
                                     viewBox="0 0 24 24" stroke-width="1.5" stroke="#2c3e50" fill="none"
                                     stroke-linecap="round" stroke-linejoin="round">
