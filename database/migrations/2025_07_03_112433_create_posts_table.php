@@ -16,7 +16,9 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->text('content')->nullable(); // optional if media is present
-            $table->enum('visibility', ['everyone', 'friends', 'only_me'])->default('everyone');
+            $table->boolean('enable_tips')->default(false);
+            $table->boolean('is_ad')->default(false);
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

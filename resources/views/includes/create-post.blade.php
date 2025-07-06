@@ -1,10 +1,10 @@
-<!-- create status -->
+<!-- Create Post -->
 <div class="hidden lg:p-20 uk- open" id="create-post" uk-modal="">
     <div
         class="uk-modal-dialog tt relative overflow-hidden mx-auto bg-white shadow-xl rounded-lg md:w-[520px] w-full dark:bg-dark2">
 
         <div class="text-center py-4 border-b mb-0 dark:border-slate-700">
-            <h2 class="text-sm font-medium text-black"> Create Status </h2>
+            <h2 class="text-sm font-medium text-black"> Create Post </h2>
 
             <!-- close button -->
             <button type="button" class="button-icon absolute top-0 right-0 m-2.5 uk-modal-close">
@@ -42,17 +42,30 @@
             </button>
         </div>
 
-        <div class="p-5 flex justify-between items-center">
-            <div>
-                {{-- <button
-                    class="inline-flex items-center py-1 px-2.5 gap-1 font-medium text-sm rounded-full bg-slate-50 border-2 border-slate-100 group aria-expanded:bg-slate-100 aria-expanded: dark:text-white dark:bg-slate-700 dark:border-slate-600"
-                    type="button">
-                    Everyone
-                    <ion-icon name="chevron-down-outline"
-                        class="text-base duration-500 group-aria-expanded:rotate-180"></ion-icon>
-                </button> --}}
+        <div class="px-5">
+            <div class="border-t border-b border-gray-200">
+                {{-- Enable Tips --}}
+                <div class="w-full pt-2 mb-3">
+                    <label class="switch flex justify-between items-center cursor-pointer gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="text-indigo-500 mt-0.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M3 7v10c0 1.1.9 2 2 2h14a2 2 0 002-2V7H3zm4 0V5a2 2 0 012-2h6a2 2 0 012 2v2" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-gray-800">Enable Tips</h4>
+                                <p class="text-xs text-gray-500">Allow people to send you tips</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="enable-tips-toggle"><span class="switch-button !relative"></span>
+                    </label>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
+
+            <div class="flex items-end gap-2 my-3" style="float: right;">
                 <button type="button" id="create-post-btn"
                     class="button bg-blue-500 text-white py-2 px-12 text-[14px]">
                     Post
@@ -65,6 +78,13 @@
 <!-- jQuery Ajax Script -->
 @push('scripts')
     <script>
+        let tipsEnabled = 0;
+
+        $('#enable-tips-toggle').on('change', function() {
+            tipsEnabled = this.checked ? 1 : 0;
+        });
+
+
         // Media Preview
         function resetPreview() {
             $('#status-preview').remove(); // remove if already present
@@ -80,9 +100,7 @@
                 `<div class="relative preview-item" data-type="${type}" data-index="${index}">
             ${type === 'image'
                 ? `<img src="${URL.createObjectURL(file)}" class="rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;" />`
-                : `<video controls class="w-full rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;">
-                            <source src="${URL.createObjectURL(file)}" type="${file.type}">
-                        </video>`
+                : `<video controls class="w-full rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;"><source src="${URL.createObjectURL(file)}" type="${file.type}"></video>`
             }
             <button type="button" class="absolute top-1 right-1 text-white bg-black bg-opacity-50 rounded-full p-1 text-xs remove-preview" title="Remove">&times;</button>
         </div>`;
@@ -107,6 +125,10 @@
                 images: [],
                 videos: []
             }; // reset selection
+
+            // Reset Tips Toggle
+            tipsEnabled = 0;
+            $('#enable-tips-toggle').prop('checked', false);
         }
 
 
@@ -182,6 +204,8 @@
                 selectedFiles.videos.forEach(fileObj => {
                     formData.append('videos[]', fileObj.file);
                 });
+
+                formData.append('enable_tips', tipsEnabled);
 
                 $.ajax({
                     url: '{{ route('posts.store') }}',

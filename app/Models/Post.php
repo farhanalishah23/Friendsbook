@@ -11,7 +11,7 @@ class Post extends Model implements HasMedia
 {
     use InteractsWithMedia;
 
-    protected $fillable = ['user_id', 'content', 'visibility'];
+    protected $fillable = ['user_id', 'content', 'visibility', 'enable_tips'];
 
     public function getRouteKeyName()
     {

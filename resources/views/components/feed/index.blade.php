@@ -1,12 +1,12 @@
 <div id="feed-container">
     @foreach ($posts as $post)
-        @include('user.components.timeline-post', ['post' => $post])
+        @include('components.timeline-post', ['post' => $post])
     @endforeach
 </div>
 
 <!-- Placeholder for loading -->
 <div id="loading-placeholder" style="display: none">
-    @include('user.components.timeline-placeholder')
+    @include('components.timeline-placeholder')
 </div>
 
 @push('scripts')

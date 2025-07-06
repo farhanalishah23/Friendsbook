@@ -1,19 +1,24 @@
 let editingPostId = null;
 
-$(document).on("click", ".edit-post", function (e) {
-    e.preventDefault();
-    editingPostId = $(this).data("post-id");
-    let content = $(this).data("content");
+$(document).on("click", ".edit-post", function () {
+    const postId = $(this).data("post-id");
 
-    $("#edit-post-content").val(content);
-    UIkit.modal("#edit-post-modal").show();
+    // Optional: pre-fill textarea if needed
+    const content = $(this).data("content");
+    if (content !== undefined) {
+        $(`#edit-post-content-${postId}`).val(content);
+    }
 
-    // hide dropdown if open
-    $(`#post-options-${editingPostId}`).removeClass("uk-open").hide();
+    // ✅ Close the UK dropdown manually
+    const dropdownId = `#post-options-${postId}`;
+    UIkit.dropdown(dropdownId).hide(0); // hide immediately
 });
 
-$("#update-post-btn").on("click", function () {
-    const content = $("#edit-post-content").val().trim();
+$(document).on("click", ".update-post-btn", function () {
+    const postId = $(this).data("post-id");
+    const modalId = `#edit-post-modal-${postId}`;
+    const textareaId = `#edit-post-content-${postId}`;
+    const content = $(textareaId).val().trim();
 
     if (!content) {
         showToast("Content cannot be empty.");
@@ -21,7 +26,7 @@ $("#update-post-btn").on("click", function () {
     }
 
     $.ajax({
-        url: `/posts/${editingPostId}`,
+        url: `/posts/${postId}`,
         method: "PUT",
         data: {
             _token: $('meta[name="csrf-token"]').attr("content"),
@@ -29,16 +34,18 @@ $("#update-post-btn").on("click", function () {
         },
         success: function (res) {
             if (res.success) {
-                // ✅ Update content in DOM
-                $(`.post-content-${editingPostId}`).text(content);
+                // ✅ Update post content in DOM
+                $(`.post-content-${postId}`).text(content);
 
-                // Also update the data-content on edit button (optional)
-                $(`.edit-post[data-post-id="${editingPostId}"]`).data(
+                // Optional: update data-content on the edit button
+                $(`.edit-post[data-post-id="${postId}"]`).data(
                     "content",
                     content
                 );
 
-                UIkit.modal("#edit-post-modal").hide();
+                // Hide modal
+                UIkit.modal(modalId).hide();
+
                 showToast("Post updated successfully.", "success");
             } else {
                 showToast("Failed to update post.");
@@ -76,7 +83,9 @@ $(document).on("click", ".delete-post", function (e) {
     $.ajax({
         url: `/posts/${postId}`,
         method: "DELETE",
-        data: {},
+        data: {
+            _token: $('meta[name="csrf-token"]').attr("content"),
+        },
         success: function (res) {
             if (res.success) {
                 $(`#post-${postId}`).remove();
@@ -139,31 +148,62 @@ $(document).on("submit", ".add-comment-form", function (e) {
 });
 
 $(document).on("click", ".show-all-comments", function () {
+    const postId = $(this).data("post-id");
     const url = $(this).data("url");
+    const container = $(`#all-comments-content-${postId}`);
+    const modal = UIkit.modal(`#all-comments-modal-${postId}`);
 
+    // Show loading UI
+    container.html(`
+        <div class="text-center py-4 text-gray-500 dark:text-white/70">
+            <span uk-spinner="ratio: 1"></span> Loading comments...
+        </div>
+    `);
+
+    // Show modal immediately
+    modal.show();
+
+    // Fetch full comments
     $.get(url, function (res) {
-        $("#all-comments-content").html(res.html);
-        UIkit.modal("#all-comments-modal").show();
+        if (res.html) {
+            container.html(res.html); // Make sure controller returns JSON
+        } else {
+            container.html(
+                '<div class="text-red-500">No comments found.</div>'
+            );
+        }
+    }).fail(function () {
+        container.html(
+            '<div class="text-red-500">Failed to load comments. Please try again later.</div>'
+        );
     });
 });
 
 $(document).on("click", ".load-more-comments", function () {
-    let btn = $(this);
-    let url = btn.data("url");
-    let postId = btn.data("post-id");
+    const btn = $(this);
+    const url = btn.data("url");
+    const postId = btn.data("post-id");
+    const listContainer = $(`#full-comments-list-${postId}`);
 
-    $.get(url, function (response) {
-        $("#full-comments-list-" + postId).append(
-            $(response.html)
-                .find("#full-comments-list-" + postId)
-                .html()
-        );
+    btn.prop("disabled", true).text("Loading...");
 
-        if (!response.hasMorePages) {
-            btn.remove();
-        } else {
-            btn.data("url", response.nextPageUrl);
+    $.get(url, function (res) {
+        if (res.html) {
+            listContainer.append(
+                $(res.html).find(`#full-comments-list-${postId}`).html()
+            );
         }
+
+        if (res.hasMorePages && res.nextPageUrl) {
+            btn.data("url", res.nextPageUrl)
+                .text("Load more comments")
+                .prop("disabled", false);
+        } else {
+            btn.remove(); // No more pages
+        }
+    }).fail(function () {
+        showToast("Failed to load more comments.");
+        btn.text("Load more comments").prop("disabled", false);
     });
 });
 
@@ -191,5 +231,45 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             }
         });
+    });
+});
+
+// Tip send button click handler
+$(document).on("click", ".send-tip-button", function () {
+    var postId = $(this).data("post-id");
+    var userId = $(this).data("user-id");
+    var amount = parseFloat($("#tip-amount-" + postId).val());
+    var balanceEl = $("#user-balance-" + postId);
+
+    if (!amount || amount <= 0) {
+        showToast("Enter a valid amount.", "error");
+        return;
+    }
+
+    $.ajax({
+        url: `/posts/${postId}/tip`,
+        type: "POST",
+        data: {
+            amount: amount,
+            user_id: userId,
+            _token: $('meta[name="csrf-token"]').attr("content"),
+        },
+        success: function (response) {
+            if (response.success) {
+                showToast(response.message, "success");
+                balanceEl.text(parseFloat(response.new_balance).toFixed(2));
+                $("#tip-amount-" + postId).val("");
+                UIkit.modal(`#tip-modal-${postId}`).hide(); // Close modal after success
+            } else {
+                showToast(response.message, "error");
+            }
+        },
+        error: function (xhr) {
+            if (xhr.responseJSON && xhr.responseJSON.message) {
+                showToast(xhr.responseJSON.message, "error");
+            } else {
+                showToast("Something went wrong.", "error");
+            }
+        },
     });
 });

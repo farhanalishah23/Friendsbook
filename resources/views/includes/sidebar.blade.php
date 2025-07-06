@@ -29,6 +29,12 @@
                             <span> Videos </span>
                         </a>
                     </li>
+                        <li>
+                        <a href="messages.html">
+                            <img src="{{ asset('assets/images/icons/market.png') }}" alt="messages" class="w-5">
+                            <span> Ads </span>
+                        </a>
+                    </li>
                 </ul>
 
                 {{-- <button type="button"

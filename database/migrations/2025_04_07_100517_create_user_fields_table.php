@@ -12,9 +12,10 @@ class CreateUserFieldsTable extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
 
-            $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->string('phone')->nullable();
             $table->string('username')->nullable()->unique();
+            $table->string('phone')->nullable();
+            $table->unsignedBigInteger('balance')->default(0);
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

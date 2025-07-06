@@ -1,3 +1,5 @@
+@props(['comments', 'post'])
+
 <div id="full-comments-list-{{ $post->uuid }}">
     @foreach ($comments as $comment)
         <div class="flex gap-2 items-start py-2 border-b border-gray-100 dark:border-slate-700">

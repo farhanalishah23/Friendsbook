@@ -96,7 +96,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('posts/{post}/like', [PostController::class, 'like']);
     Route::post('posts/{post}/comment', [PostController::class, 'comment']);
     Route::get('posts/{post}/comments', [PostController::class, 'allComments'])->name('posts.comments');
-
+    Route::post('/posts/{post}/tip', [PostController::class, 'sendTip'])->middleware('auth');
 });
 
 

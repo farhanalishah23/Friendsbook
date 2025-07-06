@@ -13,7 +13,18 @@ class UserField extends Model
         'user_id',
         'phone',
         'username',
+        'balance',
+        'enable_tips',
     ];
+
+    protected $casts = [
+        'enable_tips' => 'boolean',
+    ];
+
+    public function getFormattedBalanceAttribute()
+    {
+        return '$' . number_format($this->balance, 2);
+    }
 
     public function user()
     {

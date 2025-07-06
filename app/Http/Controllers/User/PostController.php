@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -20,11 +21,13 @@ class PostController extends Controller
                 'content' => 'nullable|string|max:1000',
                 'images.*' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
                 'videos.*' => 'nullable|mimetypes:video/mp4,video/avi,video/mov|max:51200',
+                'enable_tips' => 'nullable|boolean',
             ]);
 
             $post = Post::create([
                 'user_id' => auth()->user()->id,
                 'content' => $request->content,
+                'enable_tips' => $request->enable_tips
             ]);
 
             foreach (['images', 'videos'] as $type) {
@@ -35,7 +38,7 @@ class PostController extends Controller
                 }
             }
 
-            $postHtml = view('user.components.timeline-post', compact('post'))->render();
+            $postHtml = view('components.timeline-post', compact('post'))->render();
 
             DB::commit();
             return response()->json([
@@ -54,7 +57,7 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        return view('user.components.timeline-post', compact('post'));
+        return view('components.timeline-post', compact('post'));
     }
 
     public function update(Request $request, Post $post)
@@ -94,7 +97,7 @@ class PostController extends Controller
 
         $postsHtml = "";
         foreach ($posts as $post) {
-            $postsHtml .= view('user.components.timeline-post', compact('post'))->render();
+            $postsHtml .= view('components.timeline-post', compact('post'))->render();
         }
 
         return response()->json([
@@ -135,7 +138,7 @@ class PostController extends Controller
         ]);
 
         return response()->json([
-            'comment_html' => view('user.components.single-comment', compact('comment'))->render(),
+            'comment_html' => view('components.single-comment', compact('comment'))->render(),
             'comments_count' => $post->comments()->count(),
         ]);
     }
@@ -147,12 +150,47 @@ class PostController extends Controller
             ->latest()
             ->paginate(10); // paginate 10 comments per page
 
-        $html = view('user.components.post.full-comments', compact('comments', 'post'))->render();
+        $html = view('components.post.full-comments', compact('comments', 'post'))->render();
 
         return response()->json([
             'html' => $html,
             'hasMorePages' => $comments->hasMorePages(),
             'nextPageUrl' => $comments->nextPageUrl()
+        ]);
+    }
+
+    public function sendTip(Request $request, $uuid)
+    {
+        $request->validate([
+            'amount' => 'required|numeric|min:0.01',
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $post = Post::where('uuid', $uuid)->firstOrFail();
+        $sender = auth()->user();
+        $receiver = User::findOrFail($request->user_id);
+        $amount = $request->amount;
+
+        // Check if sender has enough balance
+        if ($sender->fields->balance < $amount) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient balance.',
+            ]);
+        }
+
+        // Deduct from sender
+        $sender->fields->balance -= $amount;
+        $sender->save();
+
+        // Add to receiver
+        $receiver->fields->balance += $amount;
+        $receiver->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tip sent successfully!',
+            'new_balance' => $sender->fields->balance,
         ]);
     }
 }
