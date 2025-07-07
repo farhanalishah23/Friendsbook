@@ -28,7 +28,7 @@ class UserSeeder extends Seeder
         $admin->assignRole($adminRole);
         $admin->fields()->create([
             'phone' => '1234567890',
-            'status' => 'active',
+            'status' => true,
         ]);
 
         // Create the user user if it doesn't exist
@@ -44,7 +44,7 @@ class UserSeeder extends Seeder
         $user->fields()->create([
             'username' => 'dummyuser',
             'phone' => '0987654321',
-            'status' => 'active',
+            'status' => true,
         ]);
     }
 }

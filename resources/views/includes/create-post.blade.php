@@ -18,7 +18,7 @@
         <div class="space-y-5 mt-3 p-2">
             <textarea
                 class="w-full !text-black placeholder:!text-black !bg-white !border-transparent focus:!border-transparent focus:!ring-transparent !font-normal !text-xl dark:!text-white dark:placeholder:!text-white dark:!bg-slate-800"
-                name="content" id="status-content" rows="6" placeholder="What do you have in mind?"></textarea>
+                name="content" id="post-content" rows="6" placeholder="What do you have in mind?"></textarea>
         </div>
 
         <div class="previews-data flex gap-3 flex-wrap px-3"></div>
@@ -26,8 +26,8 @@
             <progress id="upload-progress" value="0" max="100" class="w-full h-1"></progress>
         </div>
 
-        <input type="file" name="images[]" id="status-image" accept="image/*" multiple hidden>
-        <input type="file" name="videos[]" id="status-video" accept="video/*" multiple hidden>
+        <input type="file" name="images[]" id="post-image" accept="image/*" multiple hidden>
+        <input type="file" name="videos[]" id="post-video" accept="video/*" multiple hidden>
 
         <div class="flex items-center gap-2 text-sm py-2 px-4 font-medium flex-wrap">
             <button type="button" id="upload-image"
@@ -49,11 +49,7 @@
                     <label class="switch flex justify-between items-center cursor-pointer gap-4">
                         <div class="flex items-start gap-3">
                             <div class="text-indigo-500 mt-0.5">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3 7v10c0 1.1.9 2 2 2h14a2 2 0 002-2V7H3zm4 0V5a2 2 0 012-2h6a2 2 0 012 2v2" />
-                                </svg>
+                                <ion-icon name="cash-outline" class="text-2xl drop-shadow-md"></ion-icon>
                             </div>
                             <div>
                                 <h4 class="font-semibold text-sm text-gray-800">Enable Tips</h4>
@@ -63,6 +59,31 @@
                         <input type="checkbox" id="enable-tips-toggle"><span class="switch-button !relative"></span>
                     </label>
                 </div>
+
+                {{-- Toggle to mark this as an ad --}}
+                <div class="w-full pt-2 mb-3">
+                    <label class="switch flex justify-between items-center cursor-pointer gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="text-indigo-500 mt-0.5">
+                                <ion-icon name="megaphone" class="text-2xl drop-shadow-md"></ion-icon>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-gray-800">Create Ad</h4>
+                                <p class="text-xs text-gray-500">Mark this post as an ad</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="create-ad-toggle"><span class="switch-button !relative"></span>
+                    </label>
+                </div>
+
+                {{-- Show only if it's an ad --}}
+                <div class="ad-fields px-4 mb-3 space-y-4 hidden">
+                    <input type="url" id="ad-target-url" placeholder="Target URL"
+                        class="w-full border px-3 py-2 rounded-lg text-sm">
+                    <input type="text" id="ad-button-text" placeholder="Button Text (e.g. Learn More)"
+                        class="w-full border px-3 py-2 rounded-lg text-sm">
+                </div>
+
             </div>
 
             <div class="flex items-end gap-2 my-3" style="float: right;">
@@ -87,7 +108,7 @@
 
         // Media Preview
         function resetPreview() {
-            $('#status-preview').remove(); // remove if already present
+            $('#post-preview').remove(); // remove if already present
         }
         let selectedFiles = {
             images: [],
@@ -117,9 +138,9 @@
 
 
         function resetCreateStatusForm() {
-            $('#status-content').val('');
-            $('#status-image').val('');
-            $('#status-video').val('');
+            $('#post-content').val('');
+            $('#post-image').val('');
+            $('#post-video').val('');
             $('.previews-data').empty(); // removes all preview media
             selectedFiles = {
                 images: [],
@@ -150,16 +171,16 @@
             })
 
             $('#upload-image').on('click', function() {
-                $('#status-video').val(''); // Clear video if image is being selected
-                $('#status-image').click();
+                $('#post-video').val(''); // Clear video if image is being selected
+                $('#post-image').click();
             });
 
             $('#upload-video').on('click', function() {
-                $('#status-image').val(''); // Clear image if video is being selected
-                $('#status-video').click();
+                $('#post-image').val(''); // Clear image if video is being selected
+                $('#post-video').click();
             });
 
-            $('#status-image').on('change', function() {
+            $('#post-image').on('change', function() {
                 const files = Array.from(this.files);
                 for (const file of files) {
                     if (!file.type.startsWith('image/')) continue;
@@ -168,7 +189,7 @@
                 this.value = ''; // reset input
             });
 
-            $('#status-video').on('change', function() {
+            $('#post-video').on('change', function() {
                 const files = Array.from(this.files);
                 for (const file of files) {
                     if (!file.type.startsWith('video/')) continue;
@@ -181,7 +202,7 @@
 
             $('#create-post-btn').on('click', function() {
                 let formData = new FormData();
-                let content = $('#status-content').val().trim();
+                let content = $('#post-content').val().trim();
 
                 if (selectedFiles.images.length > 0 && selectedFiles.videos.length > 0) {
                     showToast('Please upload either images or videos, not both.');
@@ -196,6 +217,11 @@
 
                 formData.append('content', content);
                 formData.append('_token', '{{ csrf_token() }}');
+                formData.append('is_ad', isAd);
+                if (isAd) {
+                    formData.append('target_url', $('#ad-target-url').val());
+                    formData.append('button_text', $('#ad-button-text').val());
+                }
 
                 selectedFiles.images.forEach(fileObj => {
                     formData.append('images[]', fileObj.file);

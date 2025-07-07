@@ -1,4 +1,5 @@
 let editingPostId = null;
+let isAd = 0;
 
 $(document).on("click", ".edit-post", function () {
     const postId = $(this).data("post-id");
@@ -98,10 +99,10 @@ $(document).on("click", ".delete-post", function (e) {
     });
 });
 
-$(document).on("click", ".comment-toggle", function () {
-    let postId = $(this).data("post-id");
-    $(`.comments-container-${postId}`).toggleClass("hidden");
-});
+// $(document).on("click", ".comment-toggle", function () {
+//     let postId = $(this).data("post-id");
+//     $(`.comments-container-${postId}`).toggleClass("hidden");
+// });
 
 $(document).on("click", ".like-button", function () {
     const postId = $(this).data("post-id");
@@ -270,6 +271,99 @@ $(document).on("click", ".send-tip-button", function () {
             } else {
                 showToast("Something went wrong.", "error");
             }
+        },
+    });
+});
+
+// Detect click for ad creation
+$("[uk-toggle][data-is-ad]").on("click", function () {
+    isAd = $(this).data("is-ad") === 1 ? 1 : 0;
+});
+
+$("#create-ad-toggle").on("change", function () {
+    isAd = this.checked ? 1 : 0;
+    $(".ad-fields").toggleClass("hidden", !isAd);
+});
+
+$("#enable-tips-toggle").on("change", function () {
+    tipsEnabled = this.checked ? 1 : 0;
+});
+
+// Handle modal open from both buttons
+$(document).on("click", "[uk-toggle][data-is-ad]", function () {
+    isAd = 1;
+    console.log(" [uk-toggle][data-is-ad] isAd", isAd);
+});
+
+$(document).on("click", "[uk-toggle]:not([data-is-ad])", function () {
+    isAd = 0;
+});
+
+// Reset modal on open and apply ad state if needed
+UIkit.util.on("#create-post", "beforeshow", function () {
+    // Reset
+    $("#post-content").val("");
+    $("#post-image").val("");
+    $("#post-video").val("");
+    $(".previews-data").empty();
+    selectedFiles = { images: [], videos: [] };
+
+    // Reset toggles
+    tipsEnabled = 0;
+    $("#enable-tips-toggle").prop("checked", false);
+
+    // Handle ad state
+    setTimeout(() => {
+        if (isAd) {
+            $("#create-ad-toggle").prop("checked", true).trigger("change");
+        } else {
+            $("#create-ad-toggle").prop("checked", false).trigger("change");
+        }
+    }, 100);
+
+    // Optional: reset ad fields
+    $("#ad-target-url").val("");
+    $("#ad-button-text").val("");
+});
+
+UIkit.util.on("#create-post", "hidden", function () {
+    isAd = 0;
+});
+
+$(document).on("click", ".toggle-ad-status", function (e) {
+    e.preventDefault();
+
+    const postId = $(this).data("post-id");
+    const currentStatus = $(this).data("current-status");
+    const $postBlock = $(`#post-${postId}`);
+
+    const confirmMessage = currentStatus
+        ? "Are you sure you want to deactivate this ad?"
+        : "Are you sure you want to activate this ad? It requires at least $10 in your balance.";
+
+    if (!confirm(confirmMessage)) return;
+
+    $.ajax({
+        url: `/ads/toggle-status/${postId}`,
+        method: "POST",
+        data: {
+            _token: $('meta[name="csrf-token"]').attr("content"),
+        },
+        success: function (res) {
+            if (res.success) {
+                showToast(res.message, "success");
+
+                // Refresh the updated post
+                $.get(`/posts/partial/${postId}`, function (r) {
+                    $postBlock.replaceWith(r.html);
+                });
+            } else {
+                showToast(res.message || "Update failed");
+            }
+        },
+        error: function (xhr) {
+            let msg = xhr.responseJSON?.message || "Something went wrong";
+            showToast(msg, "error");
         },
     });
 });

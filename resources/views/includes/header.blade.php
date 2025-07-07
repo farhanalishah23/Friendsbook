@@ -157,7 +157,13 @@
                                             <div class="mt-1.5 text-sm font-medium"> Post </div>
                                         </div>
                                     </li>
-
+                                    <li class="w-28" uk-toggle="target: #create-post" data-is-ad="1">
+                                        <div
+                                            class="p-3 px-4 rounded-lg bg-slate-100/60 text-slate-600 dark:text-white dark:bg-dark4 cursor-pointer">
+                                            <ion-icon name="megaphone" class="text-2xl drop-shadow-md"></ion-icon>
+                                            <div class="mt-1.5 text-sm font-medium"> Ad </div>
+                                        </div>
+                                    </li>
                                     {{-- <li class="w-28">
                                         <div
                                             class="p-3 px-4 rounded-lg bg-purple-100/60 text-purple-600 dark:text-white dark:bg-dark4">

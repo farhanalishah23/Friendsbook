@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Models\Ad;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -22,12 +23,14 @@ class PostController extends Controller
                 'images.*' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
                 'videos.*' => 'nullable|mimetypes:video/mp4,video/avi,video/mov|max:51200',
                 'enable_tips' => 'nullable|boolean',
+                'is_ad' => 'nullable|boolean',
             ]);
 
             $post = Post::create([
                 'user_id' => auth()->user()->id,
                 'content' => $request->content,
-                'enable_tips' => $request->enable_tips
+                'enable_tips' => $request->enable_tips,
+                'is_ad' => $request->is_ad
             ]);
 
             foreach (['images', 'videos'] as $type) {
@@ -35,6 +38,22 @@ class PostController extends Controller
                     foreach ($request->file($type) as $file) {
                         $post->addMedia($file)->toMediaCollection($type);
                     }
+                }
+            }
+
+            // Optionally save Ad details
+            if ($post->is_ad) {
+                $post->ad()->create([
+                    'post_id' => $post->id,
+                    'target_url' => $request->target_url, // optional
+                    'button_text' => $request->button_text, // optional
+                ]);
+
+                if (auth()->user()->fields->balance < 10) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You need to have at least $10 balance to post an ad.',
+                    ]);
                 }
             }
 
@@ -84,8 +103,8 @@ class PostController extends Controller
     {
         $offset = $request->get('offset', 0);
 
-        $posts = Post::with(['user', 'media', 'comments.user']) // eager load relationships
-            ->withCount(['likes', 'comments'])                  // get counts for likes and comments
+        $posts = Post::with(['user', 'media', 'comments.user', 'ad'])
+            ->withCount(['likes', 'comments'])
             ->latest()
             ->skip($offset)
             ->take(10)
@@ -191,6 +210,37 @@ class PostController extends Controller
             'success' => true,
             'message' => 'Tip sent successfully!',
             'new_balance' => $sender->fields->balance,
+        ]);
+    }
+
+    public function toggleStatus(Post $post)
+    {
+        if ($post->user_id !== auth()->id() || !$post->is_ad) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized action.']);
+        }
+
+        $balance = auth()->user()->fields->balance ?? 0;
+
+        if (!$post->status && $balance < 10) {
+            return response()->json(['success' => false, 'message' => 'Minimum $10 balance required to activate ad.']);
+        }
+
+        $post->status = !$post->status;
+        $post->save();
+
+        return response()->json(['success' => true, 'message' => 'Ad status updated.']);
+    }
+
+    public function partial(Post $post)
+    {
+        $post->loadCount(['likes', 'comments'])
+            ->load(['comments.user', 'user', 'media', 'ad']);
+
+        $html = view('components.timeline-post', compact('post'))->render();
+
+        return response()->json([
+            'success' => true,
+            'html' => $html,
         ]);
     }
 }

@@ -7,8 +7,24 @@
             <a href="#">
                 <h4 class="text-black dark:text-white">{{ $post->user->name }}</h4>
             </a>
-            <div class="text-xs text-gray-500 dark:text-white/80">{{ $post->created_at->diffForHumans() }}</div>
+
+            <div class="text-xs flex items-center flex-wrap gap-1 mt-0.5">
+                <span class="text-gray-500 dark:text-white/80">{{ $post->created_at->diffForHumans() }}</span>
+
+                @if ($post->is_ad)
+                    · <span class="text-sky-500 font-semibold">Sponsored</span>
+
+                    @if (auth()->id() === $post->user_id)
+                        · <span
+                            class="px-2 py-0.5 text-xs rounded-full font-semibold
+                        {{ $post->status ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                            {{ $post->status ? 'Active' : 'Inactive' }}
+                        </span>
+                    @endif
+                @endif
+            </div>
         </div>
+
         @if (auth()->id() === $post->user_id)
             <div class="-mr-1">
                 <button type="button" class="button-icon w-8 h-8"
@@ -23,10 +39,21 @@
                             <ion-icon name="create-outline" class="text-xl shrink-0"></ion-icon> Edit
                         </a>
 
-
                         <a href="#" class="delete-post text-red-500" data-post-id="{{ $post->uuid }}">
                             <ion-icon name="trash-outline" class="text-xl shrink-0"></ion-icon> Delete
                         </a>
+
+                        @if ($post->is_ad && auth()->id() === $post->user_id)
+                            <a href="#"
+                                class="toggle-ad-status flex items-center gap-2 text-sm px-3 py-2 border-t border-gray-100 dark:border-slate-700"
+                                data-post-id="{{ $post->uuid }}" data-current-status="{{ $post->status }}">
+                                <ion-icon name="toggle" class="text-lg"></ion-icon>
+                                <span class="text-gray-600 dark:text-white">
+                                    {{ $post->status ? 'Deactivate Ad' : 'Activate Ad' }}
+                                </span>
+                            </a>
+                        @endif
+
                     </nav>
                 </div>
             </div>
@@ -76,6 +103,15 @@
         </div>
     @endif
 
+    @if ($post->is_ad && $post->ad)
+        <div class="px-4 py-2 text-right">
+            <a href="{{ $post->ad->target_url }}" target="_blank"
+                class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-md transition">
+                {{ $post->ad->button_text ?? 'Learn More' }}
+            </a>
+        </div>
+    @endif
+
 
     <!-- Post icons -->
     <div class="sm:p-4 p-2.5 flex items-center justify-between gap-4 text-xs font-semibold">
@@ -121,11 +157,12 @@
     </div>
 
     <!-- Comments section -->
-    <div class="comments-container-{{ $post->uuid }} hidden px-4 pb-4 mb-2">
+    <div class="comments-container-{{ $post->uuid }} px-4 pb-4 mb-2">
         <div class="space-y-3 text-sm">
             @foreach ($post->comments->take(1) as $comment)
                 <div class="flex gap-2 items-start">
-                    <img src="{{ getUserProfileImage($comment->user, 'profile_image') }}" class="w-6 h-6 rounded-full">
+                    <img src="{{ getUserProfileImage($comment->user, 'profile_image') }}"
+                        class="w-6 h-6 rounded-full">
                     <div>
                         <div class="font-medium text-black dark:text-white">{{ $comment->user->name }}</div>
                         <div>{{ $comment->body }}</div>
