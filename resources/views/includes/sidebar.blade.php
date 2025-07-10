@@ -11,16 +11,17 @@
             <nav id="side">
 
                 <ul>
-                    <li class="active">
+                    <li class="{{ request()->routeIs('feed') ? 'active' : '' }}">
                         <a href="{{ route('feed') }}">
                             <img src="{{ asset('assets/images/icons/home.png') }}" alt="feeds" class="w-6">
-                            <span> Feed </span>
+                            <span>Feed</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="messages.html">
+
+                    <li class="{{ request()->routeIs('messages.*') ? 'active' : '' }}">
+                        <a href="{{ route('messages.index') }}">
                             <img src="{{ asset('assets/images/icons/message.png') }}" alt="messages" class="w-5">
-                            <span> messages </span>
+                            <span>Messages</span>
                         </a>
                     </li>
                     <li>
@@ -29,7 +30,7 @@
                             <span> Videos </span>
                         </a>
                     </li>
-                        <li>
+                    <li>
                         <a href="messages.html">
                             <img src="{{ asset('assets/images/icons/market.png') }}" alt="messages" class="w-5">
                             <span> Ads </span>

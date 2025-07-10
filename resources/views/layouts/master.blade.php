@@ -58,7 +58,10 @@
         @yield('content')
     </div>
 
-    @include('includes.chatbox')
+    @if (!Route::is('messages*'))
+        @include('includes.chatbox')
+    @endif
+
     @include('includes.post-review-modal')
     {{-- @include('includes.create-post') --}}
     @include('includes.create-story')

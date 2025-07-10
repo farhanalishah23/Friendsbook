@@ -17,7 +17,7 @@
                 </button>
                 <div id="logo">
                     <a href="feed.html">
-                          <img src="{{ asset('assets/images/logo-icon-2.png') }}" alt="">
+                        <img src="{{ asset('assets/images/logo-icon-2.png') }}" alt="">
                         {{-- <img src="{{ asset('assets/images/logo.png') }}" alt=""
                             class="w-28 md:block hidden dark:!hidden">
                         <img src="{{ asset('assets/images/logo-light.png') }}" alt=""
@@ -167,12 +167,21 @@
                                             </div>
                                         </a>
                                     </li>
-                                    <li class="w-28" uk-toggle="target: #create-post" data-is-ad="1">
+                                    {{-- <li class="w-28" uk-toggle="target: #create-post" data-is-ad="1">
                                         <div
                                             class="p-3 px-4 rounded-lg bg-slate-100/60 text-slate-600 dark:text-white dark:bg-dark4 cursor-pointer">
                                             <ion-icon name="megaphone" class="text-2xl drop-shadow-md"></ion-icon>
                                             <div class="mt-1.5 text-sm font-medium"> Ad </div>
                                         </div>
+                                    </li> --}}
+                                    <li class="w-28">
+                                        <a href="{{ route('posts.create') }}">
+                                            <div
+                                                class="p-3 px-4 rounded-lg bg-slate-100/60 text-slate-600 dark:text-white dark:bg-dark4 cursor-pointer">
+                                                <ion-icon name="megaphone" class="text-2xl drop-shadow-md"></ion-icon>
+                                                <div class="mt-1.5 text-sm font-medium"> Ad </div>
+                                            </div>
+                                        </a>
                                     </li>
                                     {{-- <li class="w-28">
                                         <div

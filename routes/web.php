@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\User\PostController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\User\MessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\User\SocialAuthController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -106,6 +107,7 @@ Route::middleware(['auth'])->group(function () {
     // Route::get('/locations/cities/{state}', [LocationController::class, 'cities']);
     Route::delete('media/{media}', [HomeController::class, 'destroyMedia'])->name('media.destroy');
 
+    Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
 });
 
 
