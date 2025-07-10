@@ -27,7 +27,7 @@
                     <li>
                         <a href="messages.html">
                             <img src="{{ asset('assets/images/icons/video.png') }}" alt="messages" class="w-5">
-                            <span> Videos </span>
+                            <span> Spins </span>
                         </a>
                     </li>
                     <li>

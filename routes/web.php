@@ -6,7 +6,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\AdReviewController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\Admin\FaqController;
-use App\Http\Controllers\User\PostController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\User\MessageController;
@@ -95,6 +95,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
     Route::resource('posts', PostController::class);
+    Route::resource('ads', AdController::class);
     Route::post('posts/{post}/like', [PostController::class, 'like']);
     Route::post('posts/{post}/comment', [PostController::class, 'comment']);
     Route::get('posts/{post}/comments', [PostController::class, 'allComments'])->name('posts.comments');
