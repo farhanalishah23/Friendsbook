@@ -1,5 +1,5 @@
 @extends('layouts.auth')
-@section('title', 'Login')
+@section('title', 'Register')
 
 @section('content')
 
@@ -98,6 +98,36 @@
                             </div>
                         </div>
 
+                        <!-- Country -->
+                        <div class="col-span-2">
+                            <label for="country">Country</label>
+                            <select id="country" name="country" class="select2 w-full" required>
+                                <option value="">Select Country</option>
+                                @foreach ($countries as $country)
+                                    <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-span-2">
+                            <label for="state">State</label>
+                            <select id="state" name="state" class="select2 w-full" required>
+                                <option value="">Select State</option>
+                            </select>
+                        </div>
+
+                        <!-- Cities (Multi-Select) -->
+                        <div class="col-span-2">
+                            <label for="cities">Cities</label>
+                            <select id="cities" name="cities[]" multiple="multiple" class="select2 w-full" required>
+                                <!-- Options added dynamically -->
+                            </select>
+                        </div>
+
+
+
+
                         <!-- Password -->
                         <div>
                             <label for="password">Password</label>
@@ -123,8 +153,8 @@
                         <!-- Terms -->
                         <div class="col-span-2">
                             <label class="inline-flex items-center" id="rememberme">
-                                <input type="checkbox" id="accept-terms" name="terms" class="!rounded-md accent-red-800"
-                                    {{ old('terms') ? 'checked' : '' }} />
+                                <input type="checkbox" id="accept-terms" name="terms"
+                                    class="!rounded-md accent-red-800" {{ old('terms') ? 'checked' : '' }} />
                                 <span class="ml-2">
                                     You agree to our
                                     <a href="#" class="text-blue-700 hover:underline">terms of use</a>
@@ -212,3 +242,64 @@
 
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            $('.select2').select2({
+                width: '100%'
+            });
+
+            $('#country').on('change', function() {
+                const country = $(this).val();
+                $('#state').html('<option>Loading...</option>').trigger('change');
+                $('#cities').html('').trigger('change');
+
+                fetch("{{ config('services.countriesnow.states_url') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            country: country
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        let stateOptions = '<option value="">Select State</option>';
+                        data.data.states.forEach(state => {
+                            stateOptions +=
+                                `<option value="${state.name}">${state.name}</option>`;
+                        });
+                        $('#state').html(stateOptions).trigger('change');
+                    });
+            });
+
+            $('#state').on('change', function() {
+                const country = $('#country').val();
+                const state = $(this).val();
+
+                $('#cities').html('<option>Loading...</option>').trigger('change');
+
+                fetch("{{ config('services.countriesnow.cities_url') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            country: country,
+                            state: state
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        let cityOptions = '';
+                        data.data.forEach(city => {
+                            cityOptions += `<option value="${city}">${city}</option>`;
+                        });
+                        $('#cities').html(cityOptions).trigger('change');
+                    });
+            });
+        });
+    </script>
+@endpush

@@ -24,6 +24,7 @@ use App\Models\RunningBusinessSaleAd;
 use Illuminate\Support\Facades\Schema;
 use App\Models\CommercialLicenseSaleAd;
 use App\Notifications\ContactUsSubmittedNotification;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use App\Notifications\NewNewsletterSubscriberNotification;
 
 class HomeController extends Controller
@@ -122,5 +123,16 @@ class HomeController extends Controller
         $privacy = SiteSetting::where('key', 'privacy')->first();
 
         return view('pages.privacy', compact('privacy'));
+    }
+
+    public function destroyMedia(Media $media)
+    {
+        if (!$media) {
+            return back()->with('error', 'Media not found.');
+        }
+
+        $media->delete();
+
+        return back()->with('success', 'Media deleted successfully.');
     }
 }

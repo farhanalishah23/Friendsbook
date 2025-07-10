@@ -19,9 +19,9 @@
 <!-- CSS files -->
 <link rel="stylesheet" href="{{ asset('assets/css/tailwind.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-{{-- <link rel="stylesheet" href="{{ asset('assets/css/on-off-switch.css') }}"> --}}
-<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ asset('assets/css/custom-tailwind-select.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/toastr.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/select2.min.css') }}">
 
 <!-- Google Font -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">

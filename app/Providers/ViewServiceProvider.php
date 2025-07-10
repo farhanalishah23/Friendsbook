@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +40,11 @@ class ViewServiceProvider extends ServiceProvider
                 'topBarNotifications' => $notifications,
                 'unreadNotificationsCount' => $unreadCount,
             ]);
+
+            // $countriesResponse = Http::get(config('services.countriesnow.countries_url'));
+            // $countries = $countriesResponse->json()['data'] ?? [];
+
+            // $view->with('countries', $countries);
         });
     }
 }

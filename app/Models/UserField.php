@@ -15,10 +15,14 @@ class UserField extends Model
         'username',
         'balance',
         'enable_tips',
+        'country',
+        'state',
+        'cities',
     ];
 
     protected $casts = [
         'enable_tips' => 'boolean',
+        'cities' => 'array',
     ];
 
     public function getFormattedBalanceAttribute()
@@ -34,5 +38,15 @@ class UserField extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    public function getCitiesList(): array
+    {
+        return array_filter((array) $this->cities);
+    }
+
+    public function getCitiesString(): string
+    {
+        return implode(', ', (array) $this->cities);
     }
 }

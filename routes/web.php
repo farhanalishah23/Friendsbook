@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\AdReviewController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\User\PostController;
 use App\Http\Controllers\Admin\UserController;
@@ -92,13 +93,19 @@ Route::middleware(['auth'])->group(function () {
         ->name('markAllNotificationsAsRead');
     Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
-    Route::resource('posts', PostController::class)->only(['store', 'show', 'update', 'destroy']);
+    Route::resource('posts', PostController::class);
     Route::post('posts/{post}/like', [PostController::class, 'like']);
     Route::post('posts/{post}/comment', [PostController::class, 'comment']);
     Route::get('posts/{post}/comments', [PostController::class, 'allComments'])->name('posts.comments');
     Route::post('/posts/{post}/tip', [PostController::class, 'sendTip']);
     Route::post('/ads/toggle-status/{post}', [PostController::class, 'toggleStatus']);
     Route::get('/posts/partial/{post}', [PostController::class, 'partial']);
+
+    // Route::get('/locations/countries', [LocationController::class, 'countries']);
+    // Route::get('/locations/states/{country}', [LocationController::class, 'states']);
+    // Route::get('/locations/cities/{state}', [LocationController::class, 'cities']);
+    Route::delete('media/{media}', [HomeController::class, 'destroyMedia'])->name('media.destroy');
+
 });
 
 

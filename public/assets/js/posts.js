@@ -1,5 +1,6 @@
 let editingPostId = null;
 let isAd = 0;
+let tipsEnabled = 0;
 
 $(document).on("click", ".edit-post", function () {
     const postId = $(this).data("post-id");
@@ -208,31 +209,31 @@ $(document).on("click", ".load-more-comments", function () {
     });
 });
 
-document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".share-button").forEach((button) => {
-        button.addEventListener("click", function () {
-            const url = this.dataset.postUrl;
+$(document).on("click", ".share-button", function (e) {
+    e.preventDefault();
+    const url = $(this).data("post-url");
 
-            // Try native share (on mobile)
-            if (navigator.share) {
-                navigator
-                    .share({
-                        title: "Check this post!",
-                        url: url,
-                    })
-                    .catch(console.error);
-            } else {
-                // Fallback: copy to clipboard
-                navigator.clipboard.writeText(url).then(() => {
-                    UIkit.notification({
-                        message: "Link copied to clipboard!",
-                        status: "primary",
-                        timeout: 2000,
-                    });
-                });
-            }
+    if (!url) {
+        console.warn("Post URL missing");
+        return;
+    }
+
+    if (navigator.share) {
+        navigator
+            .share({
+                title: "Check this post!",
+                url: url,
+            })
+            .catch((err) => console.error("Share error:", err));
+    } else {
+        navigator.clipboard.writeText(url).then(() => {
+            UIkit.notification({
+                message: "Link copied to clipboard!",
+                status: "primary",
+                timeout: 2000,
+            });
         });
-    });
+    }
 });
 
 // Tip send button click handler
@@ -283,6 +284,7 @@ $("[uk-toggle][data-is-ad]").on("click", function () {
 $("#create-ad-toggle").on("change", function () {
     isAd = this.checked ? 1 : 0;
     $(".ad-fields").toggleClass("hidden", !isAd);
+    $(".ad-location-fields").toggleClass("hidden", !isAd);
 });
 
 $("#enable-tips-toggle").on("change", function () {
@@ -365,5 +367,390 @@ $(document).on("click", ".toggle-ad-status", function (e) {
             let msg = xhr.responseJSON?.message || "Something went wrong";
             showToast(msg, "error");
         },
+    });
+});
+
+$("#ad-country, #ad-state, #ad-cities").select2({
+    width: "100%", // Ensures full width styling
+});
+
+$("#ad-country").on("change", function () {
+    const country = $(this).val();
+    const statesUrl = $(this).data("states-url");
+
+    $("#ad-state").html("<option>Loading...</option>").prop("disabled", true);
+    $("#ad-cities").html("").prop("disabled", true);
+
+    fetch(statesUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            country: country,
+        }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            let stateOptions = '<option value="">Select State</option>';
+            data.data.states.forEach((state) => {
+                stateOptions += `<option value="${state.name}">${state.name}</option>`;
+            });
+            $("#ad-state")
+                .html(stateOptions)
+                .trigger("change")
+                .prop("disabled", false);
+        });
+});
+
+$("#ad-state").on("change", function () {
+    const country = $("#ad-country").val();
+    const state = $(this).val();
+    const citiesUrl = $(this).data("cities-url");
+
+    $("#ad-cities").html("<option>Loading...</option>").prop("disabled", true);
+
+    fetch(citiesUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            country: country,
+            state: state,
+        }),
+    })
+        .then((res) => res.json())
+        .then((data) => {
+            let cityOptions = '<option value="">Select City</option>';
+            data.data.forEach((city) => {
+                cityOptions += `<option value="${city}">${city}</option>`;
+            });
+            $("#ad-cities").html(cityOptions).prop("disabled", false);
+        });
+});
+
+// Media Preview
+function resetPreview() {
+    $("#post-preview").remove(); // remove if already present
+}
+let selectedFiles = {
+    images: [],
+    videos: [],
+};
+
+function createPreview(file, type) {
+    let index = Date.now() + Math.random(); // unique identifier
+    let previewHTML = `<div class="relative preview-item" data-type="${type}" data-index="${index}">
+            ${
+                type === "image"
+                    ? `<img src="${URL.createObjectURL(
+                          file
+                      )}" class="rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;" />`
+                    : `<video controls class="w-full rounded-lg max-h-60 object-contain" style="width: 100px;object-fit: cover;height: 100px;"><source src="${URL.createObjectURL(
+                          file
+                      )}" type="${file.type}"></video>`
+            }
+            <button type="button" class="absolute top-1 right-1 text-white bg-black bg-opacity-50 rounded-full p-1 text-xs remove-preview" title="Remove">&times;</button>
+        </div>`;
+
+    $(".previews-data").append(previewHTML);
+
+    // Push into selectedFiles only here
+    selectedFiles[type + "s"].push({
+        file,
+        index,
+    });
+}
+
+function resetCreateStatusForm() {
+    $("#post-content").val("");
+    $("#post-image").val("");
+    $("#post-video").val("");
+    $(".previews-data").empty(); // removes all preview media
+    selectedFiles = {
+        images: [],
+        videos: [],
+    }; // reset selection
+
+    // Reset Tips Toggle
+    tipsEnabled = 0;
+    $("#enable-tips-toggle").prop("checked", false);
+}
+
+$(document).ready(function () {
+    $(document).on("click", ".remove-preview", function () {
+        const $preview = $(this).closest(".preview-item");
+        const index = $preview.data("index");
+        const type = $preview.data("type");
+
+        selectedFiles[type + "s"] = selectedFiles[type + "s"].filter(
+            (f) => f.index !== index
+        );
+        $preview.remove();
+    });
+
+    // Clear when modal hides
+    UIkit.util.on("#create-post", "hidden", function () {
+        resetCreateStatusForm();
+    });
+
+    $("#upload-image").on("click", function () {
+        $("#post-video").val(""); // Clear video if image is being selected
+        $("#post-image").click();
+    });
+
+    $("#upload-video").on("click", function () {
+        $("#post-image").val(""); // Clear image if video is being selected
+        $("#post-video").click();
+    });
+
+    $("#post-image").on("change", function () {
+        const files = Array.from(this.files);
+        for (const file of files) {
+            if (!file.type.startsWith("image/")) continue;
+            createPreview(file, "image");
+        }
+        this.value = ""; // reset input
+    });
+
+    $("#post-video").on("change", function () {
+        const files = Array.from(this.files);
+        for (const file of files) {
+            if (!file.type.startsWith("video/")) continue;
+            createPreview(file, "video");
+        }
+        this.value = ""; // reset input
+    });
+
+    $("#create-post-btn").on("click", function () {
+        let formData = new FormData();
+        let content = $("#post-content").val().trim();
+        let selectedCities = $("#ad-cities").val(); // array of selected city IDs
+
+        if (
+            selectedFiles.images.length > 0 &&
+            selectedFiles.videos.length > 0
+        ) {
+            showToast("Please upload either images or videos, not both.");
+            return;
+        }
+
+        if (
+            !content &&
+            selectedFiles.images.length === 0 &&
+            selectedFiles.videos.length === 0
+        ) {
+            showToast("Please write something or upload media.");
+            return;
+        }
+
+        formData.append("content", content);
+        formData.append("_token", $('meta[name="csrf-token"]').attr("content"));
+        formData.append("is_ad", isAd);
+        if (isAd) {
+            formData.append("target_url", $("#ad-target-url").val());
+            formData.append("button_text", $("#ad-button-text").val());
+        }
+
+        selectedFiles.images.forEach((fileObj) => {
+            formData.append("images[]", fileObj.file);
+        });
+
+        selectedFiles.videos.forEach((fileObj) => {
+            formData.append("videos[]", fileObj.file);
+        });
+
+        formData.append("enable_tips", tipsEnabled);
+        if ($("#ad-country").val())
+            formData.append("country", $("#ad-country").val());
+        if ($("#ad-state").val())
+            formData.append("state", $("#ad-state").val());
+        if (selectedCities.length > 0) {
+            selectedCities.forEach((cityId) => {
+                formData.append("cities[]", cityId);
+            });
+        }
+
+        $.ajax({
+            url: "/posts",
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            xhr: function () {
+                let xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener(
+                    "progress",
+                    function (evt) {
+                        if (evt.lengthComputable) {
+                            let percent = Math.round(
+                                (evt.loaded / evt.total) * 100
+                            );
+                            $("#upload-progress").val(percent);
+                        }
+                    },
+                    false
+                );
+                return xhr;
+            },
+            beforeSend: function () {
+                $("#upload-progress").val(0);
+                $(".progress-bar-wrapper").removeClass("hidden");
+                $("#create-post-btn").text("Posting...").prop("disabled", true);
+            },
+            success: function (res) {
+                if (res.success) {
+                    // $("#feed-container").prepend(res.post_html);
+                    // UIkit.modal("#create-post").hide();
+                    // resetCreateStatusForm();
+                    showToast("Post created successfully.", "success");
+                    // setTimeout(() => {
+                    //     window.location = "/";
+                    // }, 1500);
+                } else {
+                    showToast(res.message || "Something went wrong!");
+                }
+            },
+            error: function (xhr) {
+                let msg = xhr.responseJSON?.message || "Validation failed!";
+                showToast(msg);
+            },
+            complete: function () {
+                $("#create-post-btn").text("Post").prop("disabled", false);
+                $(".progress-bar-wrapper").addClass("hidden");
+            },
+        });
+    });
+
+    $("#update-post-btn").on("click", function () {
+        let formData = new FormData();
+        let content = $("#post-content").val().trim();
+        let selectedCities = $("#ad-cities").val(); // array of selected city names
+        let postId = $(this).data("post-id");
+        let updateUrl = $(this).data("update-url");
+
+        if (
+            selectedFiles.images.length > 0 &&
+            selectedFiles.videos.length > 0
+        ) {
+            showToast("Please upload either images or videos, not both.");
+            return;
+        }
+
+        if (
+            !content &&
+            selectedFiles.images.length === 0 &&
+            selectedFiles.videos.length === 0
+        ) {
+            showToast("Please write something or upload media.");
+            return;
+        }
+
+        formData.append("content", content);
+        formData.append("_token", $('meta[name="csrf-token"]').attr("content"));
+        formData.append("_method", "PUT"); // Laravel spoofing for PUT method
+        formData.append("is_ad", isAd);
+
+        if (isAd) {
+            formData.append("target_url", $("#ad-target-url").val());
+            formData.append("button_text", $("#ad-button-text").val());
+        }
+
+        selectedFiles.images.forEach((fileObj) => {
+            formData.append("images[]", fileObj.file);
+        });
+
+        selectedFiles.videos.forEach((fileObj) => {
+            formData.append("videos[]", fileObj.file);
+        });
+
+        formData.append("enable_tips", tipsEnabled);
+
+        if ($("#ad-country").val()) {
+            formData.append("country", $("#ad-country").val());
+        }
+        if ($("#ad-state").val()) {
+            formData.append("state", $("#ad-state").val());
+        }
+
+        if (selectedCities && selectedCities.length > 0) {
+            selectedCities.forEach((city) => {
+                formData.append("cities[]", city);
+            });
+        }
+
+        $.ajax({
+            url: updateUrl,
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            xhr: function () {
+                let xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener(
+                    "progress",
+                    function (evt) {
+                        if (evt.lengthComputable) {
+                            let percent = Math.round(
+                                (evt.loaded / evt.total) * 100
+                            );
+                            $("#upload-progress").val(percent);
+                        }
+                    },
+                    false
+                );
+                return xhr;
+            },
+            beforeSend: function () {
+                $("#upload-progress").val(0);
+                $(".progress-bar-wrapper").removeClass("hidden");
+                $("#update-post-btn")
+                    .text("Updating...")
+                    .prop("disabled", true);
+            },
+            success: function (res) {
+                if (res.success) {
+                    showToast("Post updated successfully.", "success");
+                    // Optional: replace post in feed if applicable
+                    // $(`#post-${postId}`).replaceWith(res.post_html);
+                } else {
+                    showToast(res.message || "Something went wrong!");
+                }
+            },
+            error: function (xhr) {
+                let msg = xhr.responseJSON?.message || "Validation failed!";
+                showToast(msg);
+            },
+            complete: function () {
+                $("#update-post-btn").text("Update").prop("disabled", false);
+                $(".progress-bar-wrapper").addClass("hidden");
+            },
+        });
+    });
+
+    $(document).on("click", ".delete-media-btn", function () {
+        let $btn = $(this);
+        let mediaId = $btn.data("media-id");
+        let deleteUrl = $btn.data("delete-url");
+
+        if (!confirm("Are you sure you want to delete this media?")) return;
+
+        $.ajax({
+            url: deleteUrl,
+            type: "POST",
+            data: {
+                _token: $('meta[name="csrf-token"]').attr("content"),
+                media_id: mediaId,
+                _method: "DELETE",
+            },
+            success: function (res) {
+                showToast("Media deleted successfully.", "success");
+                $btn.closest(".group").remove(); // Remove media container
+            },
+            error: function (xhr) {
+                showToast("Failed to delete media.", "error");
+            },
+        });
     });
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Models\User;
+use App\Models\Country;
 use App\Constants\AppConst;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -10,11 +11,12 @@ use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
-use App\Notifications\PasswordResetNotification;
 use App\Http\Requests\UserUpdateProfileRequest;
-use App\Notifications\UserRegisteredNotification;
 use App\Http\Requests\UserUpdatePasswordRequest;
+use App\Notifications\PasswordResetNotification;
+use App\Notifications\UserRegisteredNotification;
 
 class AuthController extends Controller
 {
@@ -25,7 +27,9 @@ class AuthController extends Controller
 
     public function getRegister()
     {
-        return view('user.auth.register');
+        $countries = Http::get(config('services.countriesnow.countries_url'))->json()['data'];
+        if (empty($countries)) $countries = [];
+        return view('user.auth.register', compact('countries'));
     }
 
     public function login(Request $request)
@@ -61,6 +65,9 @@ class AuthController extends Controller
             'phone' => 'required|string|max:20',
             'password' => 'required|string|min:8|confirmed',
             'terms' => 'accepted',
+            'country' => 'required|string',
+            'state' => 'required|string',
+            'cities' => 'required|array|min:1',
         ]);
 
         DB::beginTransaction();
@@ -79,11 +86,14 @@ class AuthController extends Controller
             // Save extra fields (phone etc.)
             $user->fields()->create([
                 'phone' => $request->phone,
-                'username' => Str::lower(Str::substr($request->email, 0, 5) . Str::random(5))
+                'username' => Str::lower(Str::substr($request->email, 0, 5) . Str::random(5)),
+                'country' => $request->country,
+                'state' => $request->state,
+                'cities' => json_encode($request->cities),
             ]);
 
             // Assign default role
-            $user->assignRole($role);
+            $user->assignRole('user');
 
             // Optional: notify admin or auto-login user
             // Auth::login($user);

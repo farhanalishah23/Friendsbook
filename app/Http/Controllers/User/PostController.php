@@ -8,10 +8,20 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Http;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class PostController extends Controller
 {
     public function index(Request $request) {}
+
+    public function create(Request $request)
+    {
+        $countries = Http::get(config('services.countriesnow.countries_url'))->json()['data'];
+        if (empty($countries)) $countries = [];
+
+        return view('user.posts.create', compact('countries'));
+    }
 
     public function store(Request $request)
     {
@@ -24,6 +34,16 @@ class PostController extends Controller
                 'videos.*' => 'nullable|mimetypes:video/mp4,video/avi,video/mov|max:51200',
                 'enable_tips' => 'nullable|boolean',
                 'is_ad' => 'nullable|boolean',
+                'country' => 'required_if:is_ad,1',
+                'state' => 'required_if:is_ad,1',
+                'cities' => 'required_if:is_ad,1|array',
+                'cities.*' => 'required_if:is_ad,1',
+            ], [
+                'country.required_if' => 'Please select a country for your ad.',
+                'state.required_if' => 'Please select a state for your ad.',
+                'cities.required_if' => 'Please select at least one city for your ad.',
+                'cities.array' => 'Cities must be sent as an array.',
+                'cities.*.exists' => 'One or more selected cities are invalid.',
             ]);
 
             $post = Post::create([
@@ -43,18 +63,21 @@ class PostController extends Controller
 
             // Optionally save Ad details
             if ($post->is_ad) {
-                $post->ad()->create([
-                    'post_id' => $post->id,
-                    'target_url' => $request->target_url, // optional
-                    'button_text' => $request->button_text, // optional
-                ]);
-
                 if (auth()->user()->fields->balance < 10) {
                     return response()->json([
                         'success' => false,
                         'message' => 'You need to have at least $10 balance to post an ad.',
                     ]);
                 }
+
+                $post->ad()->create([
+                    'post_id' => $post->id,
+                    'target_url' => $request->target_url,
+                    'button_text' => $request->button_text,
+                    'country' => $request->country,
+                    'state' => $request->state,
+                    'cities' => json_encode($request->cities),
+                ]);
             }
 
             $postHtml = view('components.timeline-post', compact('post'))->render();
@@ -79,18 +102,99 @@ class PostController extends Controller
         return view('components.timeline-post', compact('post'));
     }
 
+    public function edit(Post $post)
+    {
+        $countries = Http::get(config('services.countriesnow.countries_url'))->json()['data'];
+        if (empty($countries)) $countries = [];
+
+        return view('user.posts.edit', compact('countries', 'post'));
+    }
+
     public function update(Request $request, Post $post)
     {
-        $request->validate([
-            'content' => 'required|string|max:1000',
-        ]);
+        DB::beginTransaction();
 
-        $post->update([
-            'content' => $request->content,
-        ]);
+        try {
+            $request->validate([
+                'content' => 'nullable|string|max:1000',
+                'images.*' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+                'videos.*' => 'nullable|mimetypes:video/mp4,video/avi,video/mov|max:51200',
+                'enable_tips' => 'nullable|boolean',
+                'is_ad' => 'nullable|boolean',
+                'country' => 'required_if:is_ad,1',
+                'state' => 'required_if:is_ad,1',
+                'cities' => 'required_if:is_ad,1|array',
+                'cities.*' => 'required_if:is_ad,1',
+            ], [
+                'country.required_if' => 'Please select a country for your ad.',
+                'state.required_if' => 'Please select a state for your ad.',
+                'cities.required_if' => 'Please select at least one city for your ad.',
+                'cities.array' => 'Cities must be sent as an array.',
+                'cities.*.exists' => 'One or more selected cities are invalid.',
+            ]);
 
-        return response()->json(['success' => true, 'content' => $post->content]);
+            $post->update([
+                'content' => $request->content,
+                'enable_tips' => $request->enable_tips,
+                'is_ad' => $request->is_ad,
+            ]);
+
+            foreach (['images', 'videos'] as $type) {
+                if ($request->hasFile($type)) {
+                    // Clear existing media for this type (collection)
+                    $post->clearMediaCollection($type);
+
+                    // Add new media files
+                    foreach ($request->file($type) as $file) {
+                        $post->addMedia($file)->toMediaCollection($type);
+                    }
+                }
+            }
+
+
+            // If ad checkbox is on
+            if ($post->is_ad) {
+                // Ad balance check only if ad didn't exist before
+                if (!$post->ad && auth()->user()->fields->balance < 10) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You need to have at least $10 balance to post an ad.',
+                    ]);
+                }
+
+                $adData = [
+                    'target_url' => $request->target_url,
+                    'button_text' => $request->button_text,
+                    'country' => $request->country,
+                    'state' => $request->state,
+                    'cities' => json_encode($request->cities),
+                ];
+
+                // Update or create the ad
+                $post->ad()->updateOrCreate(['post_id' => $post->id], $adData);
+            } else {
+                // If it's no longer an ad, remove any existing ad data
+                $post->ad()->delete();
+            }
+
+            $postHtml = view('components.timeline-post', compact('post'))->render();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Post updated successfully.',
+                'post_html' => $postHtml,
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ]);
+        }
     }
+
 
     public function destroy(Post $post)
     {

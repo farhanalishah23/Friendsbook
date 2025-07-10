@@ -1,0 +1,30 @@
+/* Select2 dropdown styling to match Tailwind look */
+.select2-container--tailwind .select2-selection {
+    @apply bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg px-3 py-2 text-sm text-black dark:text-white;
+    height: auto !important;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+}
+
+.select2-container--tailwind .select2-selection__arrow {
+    top: 50% !important;
+    transform: translateY(-50%);
+    right: 10px;
+}
+
+.select2-container--tailwind .select2-selection__rendered {
+    @apply text-sm text-black dark:text-white;
+    line-height: 1.5 !important;
+    padding-left: 0 !important;
+}
+
+.select2-container--tailwind .select2-dropdown {
+    @apply bg-white dark:bg-slate-800 text-black dark:text-white border border-gray-300 dark:border-slate-700 rounded-lg text-sm;
+    overflow: hidden;
+    z-index: 9999;
+}
+
+.select2-container--tailwind .select2-results__option--highlighted {
+    @apply bg-blue-500 text-white;
+}

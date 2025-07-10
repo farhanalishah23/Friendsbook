@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'Feed')
+@section('title', 'Home')
 
 @section('content')
 
@@ -1166,22 +1166,9 @@
 
         </div>
 
-        <!-- All Comments Modal -->
-        <div id="all-comments-modal" class="uk-modal-container" uk-modal>
-            <div class="uk-modal-dialog uk-modal-body bg-white dark:bg-dark2 rounded-xl max-w-2xl" style="width: 100%;padding:20px;">
-                <button class="uk-modal-close-default" type="button" uk-close style="float: right"></button>
-                <h3 class="text-lg font-semibold mb-4">All Comments</h3>
-                <div id="all-comments-content" class="max-h-[60vh] overflow-y-auto space-y-4">
-                    <!-- AJAX will inject full comments here -->
-                </div>
-            </div>
-        </div>
-
     </main>
 
 @endsection
 
 
-@push('scripts')
-    <script src="{{ asset('assets/js/posts.js') }}"></script>
-@endpush
+

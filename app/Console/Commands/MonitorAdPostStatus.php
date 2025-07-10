@@ -19,7 +19,7 @@ class MonitorAdPostStatus extends Command
         foreach ($ads as $ad) {
             $user = $ad->user;
 
-            if (!$user || !$user->fields || $user->fields->balance <= 0) {
+            if (!$user || !$user->fields || $user->fields->balance <= 1) {
                 $ad->status = false; // deactivate
                 $ad->save();
                 $this->info("Deactivated ad post ID {$ad->id} due to zero balance.");

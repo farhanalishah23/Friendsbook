@@ -15,6 +15,9 @@ class CreateUserFieldsTable extends Migration
             $table->string('username')->nullable()->unique();
             $table->string('phone')->nullable();
             $table->unsignedBigInteger('balance')->default(0);
+            $table->string('country')->nullable();
+            $table->string('state')->nullable();
+            $table->json('cities')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

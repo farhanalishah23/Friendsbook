@@ -34,7 +34,11 @@
                 <div id="post-options-{{ $post->uuid }}"
                     uk-dropdown="pos: bottom-right; animation: uk-animation-scale-up; mode: click">
                     <nav>
-                        <a href="#" class="edit-post" uk-toggle="target: #edit-post-modal-{{ $post->uuid }}"
+                        {{-- <a href="#" class="edit-post" uk-toggle="target: #edit-post-modal-{{ $post->uuid }}"
+                            data-post-id="{{ $post->uuid }}" data-content="{{ e($post->content) }}">
+                            <ion-icon name="create-outline" class="text-xl shrink-0"></ion-icon> Edit
+                        </a> --}}
+                        <a href="{{ route('posts.edit', $post->uuid) }}" class="edit-post"
                             data-post-id="{{ $post->uuid }}" data-content="{{ e($post->content) }}">
                             <ion-icon name="create-outline" class="text-xl shrink-0"></ion-icon> Edit
                         </a>

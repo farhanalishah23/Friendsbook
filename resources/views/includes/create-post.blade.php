@@ -74,16 +74,47 @@
                         </div>
                         <input type="checkbox" id="create-ad-toggle"><span class="switch-button !relative"></span>
                     </label>
-                </div>
 
-                {{-- Show only if it's an ad --}}
-                <div class="ad-fields px-4 mb-3 space-y-4 hidden">
-                    <input type="url" id="ad-target-url" placeholder="Target URL"
-                        class="w-full border px-3 py-2 rounded-lg text-sm">
-                    <input type="text" id="ad-button-text" placeholder="Button Text (e.g. Learn More)"
-                        class="w-full border px-3 py-2 rounded-lg text-sm">
-                </div>
+                    {{-- Show only if it's an ad --}}
+                    <div class="ad-fields px-4 my-3 hidden">
+                        <div class="flex gap-4">
+                            <input type="url" id="ad-target-url" placeholder="Target URL"
+                                class="w-1/2 border px-3 py-2 rounded-lg text-sm">
+                            <input type="text" id="ad-button-text" placeholder="Button Text (e.g. Learn More)"
+                                class="w-1/2 border px-3 py-2 rounded-lg text-sm">
+                        </div>
+                    </div>
 
+                    {{-- Ad Location Filters --}}
+                    <div class="ad-location-fields px-4 mb-3 hidden">
+                        <div class="flex gap-4 mb-3">
+                            <div class="w-1/2">
+                                <select id="ad-country" class=" w-full border px-3 py-2 rounded-lg text-sm">
+                                    <option value="">Select Country</option>
+                                    @foreach ($countries as $country)
+                                        <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="w-1/2">
+                                <select id="ad-state" class=" w-full border px-3 py-2 rounded-lg text-sm"
+                                    disabled>
+                                    <option value="">Select State</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <select id="ad-cities" class=" w-full border px-3 py-2 rounded-lg text-sm" multiple
+                                disabled>
+                                <option value="">Select Cities</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                </div>
             </div>
 
             <div class="flex items-end gap-2 my-3" style="float: right;">
@@ -203,6 +234,7 @@
             $('#create-post-btn').on('click', function() {
                 let formData = new FormData();
                 let content = $('#post-content').val().trim();
+                let selectedCities = $('#ad-cities').val(); // array of selected city IDs
 
                 if (selectedFiles.images.length > 0 && selectedFiles.videos.length > 0) {
                     showToast('Please upload either images or videos, not both.');
@@ -232,6 +264,14 @@
                 });
 
                 formData.append('enable_tips', tipsEnabled);
+                if ($('#ad-country').val()) formData.append('country', $('#ad-country').val());
+                if ($('#ad-state').val()) formData.append('state', $('#ad-state').val());
+                if (selectedCities.length > 0) {
+                    selectedCities.forEach(cityId => {
+                        formData.append('cities[]', cityId);
+                    });
+                }
+
 
                 $.ajax({
                     url: '{{ route('posts.store') }}',
@@ -275,7 +315,6 @@
                     }
                 });
             });
-
         });
     </script>
 @endpush

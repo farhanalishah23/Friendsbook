@@ -41,5 +41,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'countriesnow' => [
+        'countries_url' => env('COUNTRIES_API_URL', 'https://countriesnow.space/api/v0.1/countries/positions'),
+        'states_url'    => env('STATES_API_URL', 'https://countriesnow.space/api/v0.1/countries/states'),
+        'cities_url'    => env('CITIES_API_URL', 'https://countriesnow.space/api/v0.1/countries/state/cities'),
+    ],
+
+
 
 ];

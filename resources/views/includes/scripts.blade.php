@@ -26,30 +26,39 @@
 <script src="{{ asset('assets/js/uikit.min.js') }}"></script>
 <script src="{{ asset('assets/js/simplebar.js') }}"></script>
 <script src="{{ asset('assets/js/script.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-
+<script src="{{ asset('assets/js/toastr.min.js') }}"></script>
+<script src="{{ asset('assets/js/select2.min.js') }}"></script>
+{{-- <script src="{{ asset('assets/js/posts.js') }}"></script> --}}
+<!-- Ionicons -->
+{{-- <script src="{{ asset('assets/js/ionicons.esm.js') }}"></script>
+<script src="{{ asset('assets/js/ionicons.js') }}"></script> --}}
 <!-- Ionicons -->
 <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 
 <!-- Dark mode -->
 <script>
-    // On page load or when changing themes, best to add inline in `head` to avoid FOUC
-    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia(
-            '(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark')
-    } else {
-        document.documentElement.classList.remove('dark')
-    }
+    // initialize select2
+    $(document).ready(function() {
+        $('.select2').select2();
+    });
 
-    // Whenever the user explicitly chooses light mode
-    localStorage.theme = 'light'
+    // // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+    // if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia(
+    //         '(prefers-color-scheme: dark)').matches)) {
+    //     document.documentElement.classList.add('dark')
+    // } else {
+    //     document.documentElement.classList.remove('dark')
+    // }
 
-    // Whenever the user explicitly chooses dark mode
-    localStorage.theme = 'dark'
+    // // Whenever the user explicitly chooses light mode
+    // localStorage.theme = 'light'
 
-    // Whenever the user explicitly chooses to respect the OS preference
-    localStorage.removeItem('theme')
+    // // Whenever the user explicitly chooses dark mode
+    // localStorage.theme = 'dark'
+
+    // // Whenever the user explicitly chooses to respect the OS preference
+    // localStorage.removeItem('theme')
 </script>
 
 

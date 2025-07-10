@@ -60,7 +60,7 @@
 
     @include('includes.chatbox')
     @include('includes.post-review-modal')
-    @include('includes.create-post')
+    {{-- @include('includes.create-post') --}}
     @include('includes.create-story')
 
 

@@ -17,14 +17,15 @@
                 </button>
                 <div id="logo">
                     <a href="feed.html">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt=""
+                          <img src="{{ asset('assets/images/logo-icon-2.png') }}" alt="">
+                        {{-- <img src="{{ asset('assets/images/logo.png') }}" alt=""
                             class="w-28 md:block hidden dark:!hidden">
                         <img src="{{ asset('assets/images/logo-light.png') }}" alt=""
                             class="dark:md:block hidden">
                         <img src="{{ asset('assets/images/logo-mobile.png') }}"
                             class="hidden max-md:block w-20 dark:!hidden" alt="">
                         <img src="{{ asset('assets/images/logo-mobile-light.png') }}"
-                            class="hidden dark:max-md:block w-20" alt="">
+                            class="hidden dark:max-md:block w-20" alt=""> --}}
                     </a>
                 </div>
 
@@ -150,12 +151,21 @@
                                             <div class="mt-1.5 text-sm font-medium"> Story </div>
                                         </div>
                                     </li>
-                                    <li class="w-28" uk-toggle="target: #create-post">
+                                    {{-- <li class="w-28" uk-toggle="target: #create-post">
                                         <div
                                             class="p-3 px-4 rounded-lg bg-sky-100/60 text-sky-600 dark:text-white dark:bg-dark4 cursor-pointer">
                                             <ion-icon name="camera" class="text-2xl drop-shadow-md"></ion-icon>
                                             <div class="mt-1.5 text-sm font-medium"> Post </div>
                                         </div>
+                                    </li> --}}
+                                    <li class="w-28">
+                                        <a href="{{ route('posts.create') }}">
+                                            <div
+                                                class="p-3 px-4 rounded-lg bg-sky-100/60 text-sky-600 dark:text-white dark:bg-dark4 cursor-pointer">
+                                                <ion-icon name="camera" class="text-2xl drop-shadow-md"></ion-icon>
+                                                <div class="mt-1.5 text-sm font-medium"> Post </div>
+                                            </div>
+                                        </a>
                                     </li>
                                     <li class="w-28" uk-toggle="target: #create-post" data-is-ad="1">
                                         <div
