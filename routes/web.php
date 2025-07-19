@@ -1,15 +1,17 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\AdReviewController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\Admin\FaqController;
-use App\Http\Controllers\PostController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\User\MessageController;
+use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\User\SocialAuthController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -109,6 +111,32 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('media/{media}', [HomeController::class, 'destroyMedia'])->name('media.destroy');
 
     Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/chat/{user}', [MessageController::class, 'getChat'])->name('chat.load');
+    Route::get('/messages/{user}', [MessageController::class, 'getMessages'])->name('message.load');
+    Route::post('/chat/send', [MessageController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/messages/upload-attachment', [MessageController::class, 'uploadAttachment']);
+
+
+    // Route::post('/typing', [MessageController::class, 'typing'])->name('chat.typing');
+    // Route::get('/typing-status/{user}', [MessageController::class, 'typingStatus'])->name('chat.typingStatus');
+
+    Route::post('/typing', function (\Illuminate\Http\Request $request) {
+    $receiverId = $request->input('receiver_id');
+    $senderId = Auth::id();
+
+    // Store in cache for 5 seconds
+    Cache::put("typing-to-{$receiverId}-from-{$senderId}", true, now()->addSeconds(5));
+
+    return response()->json(['success' => true]);
+});
+
+Route::get('/typing-status/{user}', function (\App\Models\User $user) {
+    $authId = Auth::id();
+    $isTyping = Cache::has("typing-to-{$authId}-from-{$user->id}");
+
+    return response()->json(['typing' => $isTyping]);
+});
+    
 });
 
 

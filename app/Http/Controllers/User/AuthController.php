@@ -58,16 +58,17 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+       
         $request->validate([
-            'name' => 'required|string|max:255', // first name
-            'last_name' => 'nullable|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'phone' => 'required|string|max:20',
-            'password' => 'required|string|min:8|confirmed',
-            'terms' => 'accepted',
-            'country' => 'required|string',
-            'state' => 'required|string',
-            'cities' => 'required|array|min:1',
+            // 'name' => 'required|string|max:255', // first name
+            // 'last_name' => 'nullable|string|max:255',
+            // 'email' => 'required|string|email|max:255|unique:users',
+            // 'phone' => 'required|string|max:20',
+            // 'password' => 'required|string|min:8|confirmed',
+            // 'terms' => 'accepted',
+            // 'country' => 'required|string',
+            // 'state' => 'required|string',
+            // 'cities' => 'required|array|min:1',
         ]);
 
         DB::beginTransaction();
@@ -103,7 +104,9 @@ class AuthController extends Controller
 
             return redirect()->back()->with('success', 'Registration successful – welcome aboard!');
         } catch (\Exception $e) {
+   
             DB::rollBack();
+                   dd($e->getMessage());
             return redirect()->back()->with('error', 'Registration failed. Please try again.')->withInput();
         }
     }
