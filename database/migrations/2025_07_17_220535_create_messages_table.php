@@ -16,6 +16,7 @@ return new class extends Migration
         $table->foreignId('sender_id')->constrained('users');
         $table->foreignId('receiver_id')->constrained('users');
         $table->text('message');
+          $table->boolean('status')->default(false);
         $table->timestamps();
         });
     }

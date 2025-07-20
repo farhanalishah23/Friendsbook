@@ -13,6 +13,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use App\Events\UserOnlineStatusChanged;
 use App\Http\Requests\UserUpdateProfileRequest;
 use App\Http\Requests\UserUpdatePasswordRequest;
 use App\Notifications\PasswordResetNotification;
@@ -32,33 +33,43 @@ class AuthController extends Controller
         return view('user.auth.register', compact('countries'));
     }
 
-    public function login(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+ public function login(Request $request)
+{
+    $request->validate([
+        'email' => 'required|email',
+        'password' => 'required',
+    ]);
 
-        if (Auth::attempt($request->only('email', 'password'), $request->has('remember'))) {
-            if (auth()->user()->hasRole('user')) {
-                if (auth()->user()->fields->status == AppConst::INACTIVE) {
-                    Auth::logout();
-                    return back()->with('error', 'Your account is deactivated. Please contact support.');
-                }
-                return redirect()->route('feed')->with('success', 'Login successful!');
-            } else {
+    if (Auth::attempt($request->only('email', 'password'), $request->has('remember'))) {
+        $user = auth()->user();  // now user is logged in!
+
+        if ($user->hasRole('user')) {
+
+            if ($user && $user->fields && $user->fields->status == AppConst::INACTIVE) {
                 Auth::logout();
-                return back()->with('error', 'Unauthorized role. Please contact support.');
+                return back()->with('error', 'Your account is deactivated. Please contact support.');
             }
-        }
 
-        return back()->with('error', 'Invalid credentials.');
+            // Update status to online if you want to save in DB
+            $user->update(['status' => 1]);
+
+            // Broadcast the online event
+            broadcast(new UserOnlineStatusChanged($user->id, 1))->toOthers();
+
+            return redirect()->route('feed')->with('success', 'Login successful!');
+        } else {
+            Auth::logout();
+            return back()->with('error', 'Unauthorized role. Please contact support.');
+        }
     }
+
+    return back()->with('error', 'Invalid credentials.');
+}
 
 
     public function register(Request $request)
     {
-       
+
         $request->validate([
             // 'name' => 'required|string|max:255', // first name
             // 'last_name' => 'nullable|string|max:255',
@@ -104,9 +115,9 @@ class AuthController extends Controller
 
             return redirect()->back()->with('success', 'Registration successful – welcome aboard!');
         } catch (\Exception $e) {
-   
+
             DB::rollBack();
-                   dd($e->getMessage());
+            dd($e->getMessage());
             return redirect()->back()->with('error', 'Registration failed. Please try again.')->withInput();
         }
     }
@@ -114,6 +125,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = User::find(Auth::id());
+
+        if ($user) {
+            $user->update(['status' => 0]);
+
+            broadcast(new UserOnlineStatusChanged($user->id, 0));
+        }
+
         auth()->logout();
         return redirect()->route('get.login');
     }

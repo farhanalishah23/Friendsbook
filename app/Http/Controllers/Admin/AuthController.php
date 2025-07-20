@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Events\UserOnlineStatusChanged;
 
 class AuthController extends Controller
 {
@@ -23,6 +25,13 @@ class AuthController extends Controller
 
         if (Auth::attempt($request->only('email', 'password'))) {
             if (Auth::user()->hasRole('admin')) {
+                $user = User::find(Auth::id());
+
+                if ($user) {
+                    $user->update(['status' => 1]);
+                    broadcast(new UserOnlineStatusChanged($user->id, 1));
+                }
+                broadcast(new UserOnlineStatusChanged($user()->id, 1));
                 return redirect()->route('admin.dashboard');
             } else {
                 Auth::logout();
@@ -35,7 +44,15 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        $user = User::find(Auth::id());
+
+        if ($user) {
+            $user->update(['status' => 0]);
+
+            broadcast(new UserOnlineStatusChanged($user->id, 0));
+        }
+
+        auth()->logout();
         $request->session()->invalidate();
         return redirect()->route('admin.login');
     }

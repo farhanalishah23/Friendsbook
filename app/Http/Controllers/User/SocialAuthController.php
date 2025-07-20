@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Events\UserOnlineStatusChanged;
 use Laravel\Socialite\Facades\Socialite;
 
 class SocialAuthController extends Controller
@@ -26,7 +27,14 @@ class SocialAuthController extends Controller
 
             if ($user) {
                 // Existing user — log in
+
                 Auth::login($user, true);
+
+                $user->status = 1;
+                $user->save();
+
+                broadcast(new UserOnlineStatusChanged($user->id, 1))->toOthers();
+
                 return redirect()->route('feed')->with('success', 'Logged in with Google successfully.');
             }
 
@@ -58,6 +66,9 @@ class SocialAuthController extends Controller
 
             // Step 5: Log the new user in
             Auth::login($user, true);
+            $user->status = 1;
+            $user->save();
+            event(new UserOnlineStatusChanged($user->id, 1));
             return redirect()->route('feed')->with('success', 'Account created and logged in with Google.');
         } catch (\Exception $e) {
             return redirect()->route('get.login')->with('error', 'Google login failed. Please try again.');

@@ -11,7 +11,7 @@
     <meta name="title" content="Vibetrendx - Share Vibes, Post Ads & Connect Instantly">
     <meta name="description"
         content="Vibetrendx is your modern social and marketplace platform. Post updates, share ads, chat with friends, and discover trending vibes across the network.">
-
+<meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ url()->current() }}">
 

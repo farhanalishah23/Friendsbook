@@ -15,15 +15,25 @@
                    <img src="{{ getUserProfileImage($user, 'profile_image') ?: asset('assets/images/avatars/avatar-5.jpg') }}"
                        alt="" class="w-8 h-8 rounded-full shadow">
                    @php
-                       use Illuminate\Support\Facades\Cache;
-                       $isOnline = Cache::has('user-is-online-' . $user->id);
+                       use App\Models\User;
+
+                       $isOnline = User::where('id', $user->id)->where('status', 1)->first();
                    @endphp
 
                    @if ($isOnline)
-                       <div class="w-2 h-2 bg-teal-500 rounded-full absolute right-0 bottom-0 m-px"></div>
+                       <div class="relative">
+                           {{-- Typing indicator container --}}
+                           <div id="chat-status-{{ $user->id }}">
+                               {{-- Online badge (green dot) --}}
+                               <div id="online-indicator-{{ $user->id }}"
+                                   class="w-2 h-2 bg-teal-500 rounded-full absolute right-0 bottom-0 m-px"></div>
+                           </div>
+                       </div>
                    @else
+                       {{-- Offline badge (gray dot) --}}
                        <div class="w-2 h-2 bg-gray-500 rounded-full absolute right-0 bottom-0 m-px"></div>
                    @endif
+
 
                </div>
                <div class="cursor-pointer" uk-toggle="target: .rightt ; cls: hidden">
@@ -31,7 +41,11 @@
 
 
                    @if ($isOnline)
-                       <div class="text-xs text-green-500 font-semibold">Online</div>
+                       {{-- Typing... text --}}
+                       <div id="typing-indicator-{{ $user->id }}" class="text-sm text-gray-500 italic px-3 hidden">
+                           Typing...
+                       </div>
+                       <div id="online-text-{{ $user->id }}" class="text-xs text-green-500 font-semibold">Online</div>
                    @else
                        <div class="text-xs text-gray-400 font-semibold">Offline</div>
                    @endif
@@ -67,7 +81,8 @@
        </div>
 
        <!-- chats bubble -->
-       <div class="w-full p-5 py-10 overflow-y-auto md:h-[calc(100vh-204px)] h-[calc(100vh-195px)]">
+       <div id="chat-scroll-container"
+           class="w-full p-5 py-10 overflow-y-auto md:h-[calc(100vh-204px)] h-[calc(100vh-195px)]">
 
            <div class="py-10 text-center text-sm lg:pt-8">
                <img src="{{ getUserProfileImage($user, 'profile_image') ?: asset('assets/images/avatars/avatar-5.jpg') }}"
@@ -85,9 +100,89 @@
                </div>
            </div>
            <div class="text-sm font-medium space-y-6">
-               <div id="chat-box-message">
-                   @include('user.messages.messages', ['messages' => $messages, 'user' => $user])
+               <div id="chat-box-message" data-receiver-id="{{ $user->id }}" data-user-avatar="{{ $user->getFirstMediaUrl('profile_image')}}">
+                   @foreach ($messages as $message)
+                       @if ($message->sender_id === auth()->id())
+                           <!-- Sent Message -->
+                           <div class="flex gap-2 flex-row-reverse items-end">
+                               <img src="{{ getUserProfileImage(Auth::user(), 'profile_image') }}" alt=""
+                                   class="w-5 h-5 rounded-full shadow">
+                               <div
+                                   class="px-4 py-2 rounded-[20px] max-w-sm bg-gradient-to-tr from-sky-500 to-blue-500 text-white shadow">
+                                   {{ $message->message }}
+
+                                   {{-- ✅ Show attachment if exists --}}
+                                   @if ($message->getFirstMediaUrl('attachments'))
+                                       @php
+                                           $attachmentUrl = $message->getFirstMediaUrl('attachments');
+                                           $mimeType = $message->getFirstMedia('attachments')->mime_type ?? '';
+                                       @endphp
+
+                                       <div class="mt-2">
+                                           @if (Str::startsWith($mimeType, 'image/'))
+                                               <img src="{{ $attachmentUrl }}" class="h-24 rounded border">
+                                           @elseif (Str::startsWith($mimeType, 'video/'))
+                                               <video src="{{ $attachmentUrl }}" controls
+                                                   class="h-32 rounded border"></video>
+                                           @else
+                                               <a href="{{ $attachmentUrl }}" target="_blank"
+                                                   class="text-xs underline text-white">
+                                                   📎 Download Attachment
+                                               </a>
+                                           @endif
+                                       </div>
+                                   @endif
+                               </div>
+                           </div>
+                       @else
+                           <!-- Received Message -->
+                           <div class="flex gap-3">
+                            {{-- @php
+                            dump($user->getFirstMediaUrl('profile_image'));
+                            @endphp --}}
+                               <img src="{{  $user->getFirstMediaUrl('profile_image') ?: asset('assets/images/avatars/avatar-5.jpg') }}" alt=""
+                                        class="w-9 h-9 rounded-full shadow">
+                               <div class="px-4 py-2 rounded-[20px] max-w-sm bg-secondery">
+                                   {{ $message->message }}
+
+                                   {{-- ✅ Attachment for received message --}}
+                                   @if ($message->getFirstMediaUrl('attachments'))
+                                       @php
+                                           $attachmentUrl = $message->getFirstMediaUrl('attachments');
+                                           $mimeType = $message->getFirstMedia('attachments')->mime_type ?? '';
+                                       @endphp
+
+                                       <div class="mt-2">
+                                           @if (Str::startsWith($mimeType, 'image/'))
+                                               <img src="{{ $attachmentUrl }}" class="h-24 rounded border">
+                                           @elseif (Str::startsWith($mimeType, 'video/'))
+                                               <video src="{{ $attachmentUrl }}" controls
+                                                   class="h-32 rounded border"></video>
+                                           @else
+                                               <a href="{{ $attachmentUrl }}" target="_blank"
+                                                   class="text-xs underline text-blue-700 dark:text-white">
+                                                   📎 Download Attachment
+                                               </a>
+                                           @endif
+                                       </div>
+                                   @endif
+                               </div>
+                           </div>
+                       @endif
+
+                       {{-- Timestamp --}}
+                       <div class="flex justify-center">
+                           <div class="font-medium text-gray-500 text-sm dark:text-white/70">
+                               {{ $message->created_at->format('M d, Y h:i A') }}
+                           </div>
+                       </div>
+                   @endforeach
+
+                   {{-- @include('user.messages.messages', ['messages' => $messages, 'user' => $user]) --}}
                </div>
+
+
+
            </div>
            {{-- <div class="text-sm font-medium space-y-6">
 
@@ -226,7 +321,7 @@
            </div> --}}
 
        </div>
-
+       <div id="attachment-preview-area" class="mt-3 px-3"></div>
        <!-- sending message area -->
        <div class="flex items-center md:gap-4 gap-2 md:p-3 p-2 overflow-hidden">
 
@@ -241,39 +336,47 @@
                    <div class="sm:w-full p-3 flex justify-center gap-5"
                        uk-scrollspy="target: > button; cls: uk-animation-slide-bottom-small; delay: 100;repeat:true">
 
-                       <button type="button"
+                       {{-- <button type="button"
                            class="bg-sky-50 text-sky-600 border border-sky-100 shadow-sm p-2.5 rounded-full shrink-0 duration-100 hover:scale-[1.15] dark:bg-dark3 dark:border-0">
                            <ion-icon class="text-3xl flex" name="image"></ion-icon>
+                       </button> --}}
+
+
+                       <input type="file" id="attachment-input" class="hidden"
+                           accept="image/*,video/*,.pdf,.doc,.docx">
+
+
+
+                       <button type="button" id="upload-attachment-btn"
+                           class="bg-green-50 text-green-600 border border-green-100 p-2.5 rounded-full hover:scale-110">
+                           <ion-icon class="text-3xl" name="images"></ion-icon>
+                           <span class="text-xs">Upload</span>
                        </button>
-                       
-        <!-- Upload Button with label -->
-<button type="button" id="upload-attachment-btn"
-    class="bg-green-50 text-green-600 border border-green-100 p-2.5 rounded-full hover:scale-110">
-    <ion-icon class="text-3xl" name="images"></ion-icon>
-    <span class="text-xs">Upload</span>
-</button>
 
-<!-- Hidden file input -->
-<input type="file" id="attachment-input" class="hidden" multiple>
 
-                       <button type="button"
+                       {{-- <button type="button" id="upload-attachment-btn">
+    Upload
+</button> --}}
+
+
+                       {{-- <button type="button"
                            class="bg-pink-50 text-pink-600 border border-pink-100 shadow-sm p-2.5 rounded-full shrink-0 duration-100 hover:scale-[1.15] dark:bg-dark3 dark:border-0">
                            <ion-icon class="text-3xl flex" name="document-text"></ion-icon>
                        </button>
                        <button type="button"
                            class="bg-orange-50 text-orange-600 border border-orange-100 shadow-sm p-2.5 rounded-full shrink-0 duration-100 hover:scale-[1.15] dark:bg-dark3 dark:border-0">
                            <ion-icon class="text-3xl flex" name="gift"></ion-icon>
-                       </button>
+                       </button> --}}
 
 
                    </div>
 
                </div>
 
-               <button type="button" class="shrink-0">
+               {{-- <button type="button" class="shrink-0">
                    <ion-icon class="text-3xl flex" name="happy-outline"></ion-icon>
-               </button>
-               <div class="dropbar p-2"
+               </button> --}}
+               {{-- <div class="dropbar p-2"
                    uk-drop="stretch: x; target: #message__wrap ;animation: uk-animation-scale-up uk-transform-origin-bottom-left ;animate-out: true; pos: top-left ; offset:2; mode: click ; duration: 200 ">
 
                    <div class="sm:w-60 bg-white shadow-lg border rounded-xl  pr-0 dark:border-slate-700 dark:bg-dark3">
@@ -282,9 +385,11 @@
 
                        <div class="grid grid-cols-5 overflow-y-auto max-h-44 p-3 text-center text-xl">
 
-                           <div class="hover:bg-secondery p-1.5 rounded-md hover:scale-125 cursor-pointer duration-200">
+                           <div
+                               class="hover:bg-secondery p-1.5 rounded-md hover:scale-125 cursor-pointer duration-200">
                                😊 </div>
-                           <div class="hover:bg-secondery p-1.5 rounded-md hover:scale-125 cursor-pointer duration-200">
+                           <div
+                               class="hover:bg-secondery p-1.5 rounded-md hover:scale-125 cursor-pointer duration-200">
                                🤩 </div>
                            <div
                                class="hover:bg-secondery p-1.5 rounded-md hover:scale-125 cursor-pointer duration-200">
@@ -346,29 +451,28 @@
 
                    </div>
 
-               </div>
+               </div> --}}
 
            </div>
 
            <div class="relative flex-1">
-              <div id="attachment-preview" class="flex flex-wrap gap-2 mt-2"></div>
+               <div id="attachment-preview" class="flex flex-wrap gap-2 mt-2"></div>
 
-<!-- Textarea -->
-<textarea id="message-input"
-    class="w-full resize-none bg-secondery rounded-full px-4 p-2 mt-2"
-    placeholder="Write your message" rows="1"></textarea>
+               <!-- Textarea -->
+               <textarea id="message-input" class="w-full resize-none bg-secondery rounded-full px-4 p-2 mt-2"
+                   placeholder="Write your message" rows="1"></textarea>
 
-<!-- Send button -->
-<button type="button" id="send-message-btn" data-receiver-id="{{ $user->id }}"
-    class="text-white p-2 absolute right-0 top-0">
-    <ion-icon name="send-outline" class="text-xl"></ion-icon>
-</button>
+               <!-- Send button -->
+               <button type="button" id="send-message-btn" data-receiver-id="{{ $user->id }}"
+                   class="text-white p-2 absolute right-0 top-0">
+                   <ion-icon name="send-outline" class="text-xl"></ion-icon>
+               </button>
 
            </div>
 
-           <button type="button" class="flex h-full dark:text-white">
+           {{-- <button type="button" class="flex h-full dark:text-white">
                <ion-icon class="text-3xl flex -mt-3" name="heart-outline"></ion-icon>
-           </button>
+           </button> --}}
 
        </div>
 

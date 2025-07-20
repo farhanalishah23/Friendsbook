@@ -1,17 +1,21 @@
 <?php
 
+use App\Models\Message;
+use App\Events\ChatMessageSent;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\MediaController;
+use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\AdReviewController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\User\MessageController;
-use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\User\SocialAuthController;
 use App\Http\Controllers\Admin\SiteSettingController;
@@ -116,37 +120,30 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/chat/send', [MessageController::class, 'sendMessage'])->name('chat.send');
     Route::post('/messages/upload-attachment', [MessageController::class, 'uploadAttachment']);
 
+        Route::get('call', [MessageController::class, 'call'])->name('call');
 
-    // Route::post('/typing', [MessageController::class, 'typing'])->name('chat.typing');
-    // Route::get('/typing-status/{user}', [MessageController::class, 'typingStatus'])->name('chat.typingStatus');
 
-    Route::post('/typing', function (\Illuminate\Http\Request $request) {
-    $receiverId = $request->input('receiver_id');
-    $senderId = Auth::id();
 
-    // Store in cache for 5 seconds
-    Cache::put("typing-to-{$receiverId}-from-{$senderId}", true, now()->addSeconds(5));
+    Route::post('/typing', [MessageController::class, 'typing'])->name('chat.typing');
 
-    return response()->json(['success' => true]);
+    // When receiver checks if sender is typing
+    Route::get('/typing-status/{user}', [MessageController::class, 'typingStatus'])->name('chat.typing.status');
 });
 
-Route::get('/typing-status/{user}', function (\App\Models\User $user) {
-    $authId = Auth::id();
-    $isTyping = Cache::has("typing-to-{$authId}-from-{$user->id}");
+Route::post('/chat/mark-seen/{userId}', [MessageController::class, 'markMessagesAsSeen']);
+Broadcast::routes(['middleware' => ['auth']]); // ✅ must be outside group
 
-    return response()->json(['typing' => $isTyping]);
+
+
+Route::get('/test-auth', function () {
+    return auth()->check() ? '✅ Authenticated: '.auth()->id() : '❌ Not Authenticated';
 });
-    
+
+Route::get('/test-broadcast', function () {
+    $message = \App\Models\Message::latest()->first();
+    broadcast(new ChatMessageSent($message));
+    return 'Dispatched';
 });
-
-
-
-
-
-
-
-
-
 
 // Admin Panel Routes
 Route::middleware(['auth', 'role:admin'])->as('admin.')->prefix('admin/')->group(function () {
