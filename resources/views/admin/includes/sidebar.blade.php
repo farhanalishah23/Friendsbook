@@ -48,6 +48,16 @@
             <i class="fas fa-fw fa-chart-area"></i>
             <span>Transactions</span></a>
     </li>
+     <li class="nav-item">
+        <a class="nav-link" href="{{ route('admin.transaction.deposit') }}">
+            <i class="fas fa-fw fa-chart-area"></i>
+            <span>Deposit Transactions</span></a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ route('admin.transaction.withdraw') }}">
+            <i class="fas fa-fw fa-chart-area"></i>
+            <span>Withdraw Transactions</span></a>
+    </li>
 
     <li class="nav-item">
         <a class="nav-link" href="{{ route('admin.newsletter.subscribers') }}">

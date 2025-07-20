@@ -54,6 +54,8 @@
     <!-- Main Content -->
     <div id="wrapper">
         @include('includes.header')
+       
+
         @include('includes.sidebar')
         @yield('content')
     </div>
