@@ -25,6 +25,7 @@ use App\Http\Controllers\User\AuthController as UserAuthController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\User\WalletController;
 
 
 Route::group(['middleware' => ['guest']], function () {
@@ -115,6 +116,25 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('media/{media}', [HomeController::class, 'destroyMedia'])->name('media.destroy');
 
     Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
+
+    Route::prefix('wallet')->group(function () {
+
+        Route::get('/', [WalletController::class,'wallet'])->name('wallet.index');
+        Route::get('/deposit/', [WalletController::class,'deposit'])->name('wallet.deposit');
+        Route::post('/save-deposit/', [WalletController::class,'save_deposit'])->name('wallet.save-deposit');
+        Route::get('/withdraw/', [WalletController::class,'withdraw'])->name('wallet.withdraw');
+        Route::post('/save-withdraw/', [WalletController::class,'save_withdraw'])->name('wallet.save-withdraw');
+    });
+});
+
+
+
+
+
+
+
+
+
     Route::get('/chat/{user}', [MessageController::class, 'getChat'])->name('chat.load');
     Route::get('/messages/{user}', [MessageController::class, 'getMessages'])->name('message.load');
     Route::post('/chat/send', [MessageController::class, 'sendMessage'])->name('chat.send');
@@ -190,4 +210,12 @@ Route::middleware(['auth', 'role:admin'])->as('admin.')->prefix('admin/')->group
 
     Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications');
     Route::get('/loadmore-notifications', [NotificationController::class, 'loadmoreNotifications'])->name('loadmoreNotifications');
+
+     Route::prefix('transaction')->group(function () {
+
+        Route::get('/deposit/', [TransactionController::class,'deposit'])->name('transaction.deposit');
+        Route::post('/update-deposit-status/{id}', [TransactionController::class,'update_deposit_status'])->name('transaction.update-deposit-status');
+        Route::get('/withdraw/', [TransactionController::class,'withdraw'])->name('transaction.withdraw');
+        Route::post('/update-withdraw-status/{id}', [TransactionController::class,'update_withdraw_status'])->name('transaction.update-withdraw-status');
+    });
 });

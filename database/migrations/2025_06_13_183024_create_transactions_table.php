@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained();
             $table->foreignId('account_holder_id')->constrained('users');
 
-            $table->string('transaction_id');
+            $table->string('transaction_id')->nullable();
 
             $table->enum('type', ['add', 'remove', 'deposit', 'withdrawal', 'deposit_for_withdrawal']);
             $table->string('amount');

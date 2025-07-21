@@ -654,23 +654,25 @@
                                     Upgrade To Premium
                                 </div>
                             </a> --}}
-                            <div
-                                class="flex items-center justify-between gap-2.5 p-2 px-2.5 rounded-md text-blue-600 dark:text-white dark:hover:bg-white/10 hover:bg-secondery">
+                            <a href="{{ route('wallet.index') }}">
+                                <div
+                                    class="flex items-center justify-between gap-2.5 p-2 px-2.5 rounded-md text-blue-600 dark:text-white dark:hover:bg-white/10 hover:bg-secondery">
 
-                                <div class="flex items-center gap-2">
-                                    <!-- Wallet Icon -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M21 12.79V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-1.21a1 1 0 00-1-1h-3.5a1.5 1.5 0 110-3H20a1 1 0 001-1z" />
-                                    </svg>
-                                    <span class="font-medium text-sm">Wallet Balance</span>
+                                    <div class="flex items-center gap-2">
+                                        <!-- Wallet Icon -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M21 12.79V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-1.21a1 1 0 00-1-1h-3.5a1.5 1.5 0 110-3H20a1 1 0 001-1z" />
+                                        </svg>
+                                        <span class="font-medium text-sm">Wallet Balance</span>
+                                    </div>
+
+                                    <span class="text-sm font-semibold">
+                                        {{ auth()->user()->fields->formatted_balance }}
+                                    </span>
                                 </div>
-
-                                <span class="text-sm font-semibold">
-                                    {{ auth()->user()->fields->formatted_balance }}
-                                </span>
-                            </div>
+                            </a>
 
                             <a href="setting.html">
                                 <div
