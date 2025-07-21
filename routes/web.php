@@ -116,54 +116,34 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('media/{media}', [HomeController::class, 'destroyMedia'])->name('media.destroy');
 
     Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/chat/{user}', [MessageController::class, 'getChat'])->name('chat.load');
+    Route::get('/messages/{user}', [MessageController::class, 'getMessages'])->name('message.load');
+    Route::post('/chat/send', [MessageController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/messages/upload-attachment', [MessageController::class, 'uploadAttachment']);
+
+    Route::get('call', [MessageController::class, 'call'])->name('call');
+    Route::post('/typing', [MessageController::class, 'typing'])->name('chat.typing');
+
+    // When receiver checks if sender is typing
+    Route::get('/typing-status/{user}', [MessageController::class, 'typingStatus'])->name('chat.typing.status');
+Route::post('/chat/mark-seen/{userId}', [MessageController::class, 'markMessagesAsSeen']);
 
     Route::prefix('wallet')->group(function () {
 
-        Route::get('/', [WalletController::class,'wallet'])->name('wallet.index');
-        Route::get('/deposit/', [WalletController::class,'deposit'])->name('wallet.deposit');
-        Route::post('/save-deposit/', [WalletController::class,'save_deposit'])->name('wallet.save-deposit');
-        Route::get('/withdraw/', [WalletController::class,'withdraw'])->name('wallet.withdraw');
-        Route::post('/save-withdraw/', [WalletController::class,'save_withdraw'])->name('wallet.save-withdraw');
+        Route::get('/', [WalletController::class, 'wallet'])->name('wallet.index');
+        Route::get('/deposit/', [WalletController::class, 'deposit'])->name('wallet.deposit');
+        Route::post('/save-deposit/', [WalletController::class, 'save_deposit'])->name('wallet.save-deposit');
+        Route::get('/withdraw/', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
+        Route::post('/save-withdraw/', [WalletController::class, 'save_withdraw'])->name('wallet.save-withdraw');
     });
 });
 
 
 
 
-
-
-
-
-
-    Route::get('/chat/{user}', [MessageController::class, 'getChat'])->name('chat.load');
-    Route::get('/messages/{user}', [MessageController::class, 'getMessages'])->name('message.load');
-    Route::post('/chat/send', [MessageController::class, 'sendMessage'])->name('chat.send');
-    Route::post('/messages/upload-attachment', [MessageController::class, 'uploadAttachment']);
-
-        Route::get('call', [MessageController::class, 'call'])->name('call');
-
-
-
-    Route::post('/typing', [MessageController::class, 'typing'])->name('chat.typing');
-
-    // When receiver checks if sender is typing
-    Route::get('/typing-status/{user}', [MessageController::class, 'typingStatus'])->name('chat.typing.status');
-});
-
-Route::post('/chat/mark-seen/{userId}', [MessageController::class, 'markMessagesAsSeen']);
 Broadcast::routes(['middleware' => ['auth']]); // ✅ must be outside group
 
 
-
-Route::get('/test-auth', function () {
-    return auth()->check() ? '✅ Authenticated: '.auth()->id() : '❌ Not Authenticated';
-});
-
-Route::get('/test-broadcast', function () {
-    $message = \App\Models\Message::latest()->first();
-    broadcast(new ChatMessageSent($message));
-    return 'Dispatched';
-});
 
 // Admin Panel Routes
 Route::middleware(['auth', 'role:admin'])->as('admin.')->prefix('admin/')->group(function () {
@@ -211,11 +191,11 @@ Route::middleware(['auth', 'role:admin'])->as('admin.')->prefix('admin/')->group
     Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications');
     Route::get('/loadmore-notifications', [NotificationController::class, 'loadmoreNotifications'])->name('loadmoreNotifications');
 
-     Route::prefix('transaction')->group(function () {
+    Route::prefix('transaction')->group(function () {
 
-        Route::get('/deposit/', [TransactionController::class,'deposit'])->name('transaction.deposit');
-        Route::post('/update-deposit-status/{id}', [TransactionController::class,'update_deposit_status'])->name('transaction.update-deposit-status');
-        Route::get('/withdraw/', [TransactionController::class,'withdraw'])->name('transaction.withdraw');
-        Route::post('/update-withdraw-status/{id}', [TransactionController::class,'update_withdraw_status'])->name('transaction.update-withdraw-status');
+        Route::get('/deposit/', [TransactionController::class, 'deposit'])->name('transaction.deposit');
+        Route::post('/update-deposit-status/{id}', [TransactionController::class, 'update_deposit_status'])->name('transaction.update-deposit-status');
+        Route::get('/withdraw/', [TransactionController::class, 'withdraw'])->name('transaction.withdraw');
+        Route::post('/update-withdraw-status/{id}', [TransactionController::class, 'update_withdraw_status'])->name('transaction.update-withdraw-status');
     });
 });
